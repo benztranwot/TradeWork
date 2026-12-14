@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TradeWork.Api/TradeWork.Api.csproj" />
+    <Project Path="src/TradeWork.Application/TradeWork.Application.csproj" />
+    <Project Path="src/TradeWork.Domain/TradeWork.Domain.csproj" />
+    <Project Path="src/TradeWork.Infrastructure/TradeWork.Infrastructure.csproj" />
+    <Project Path="src/TradeWork.Migrator/TradeWork.Migrator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TradeWork.Api.IntegrationTests/TradeWork.Api.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
