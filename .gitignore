@@ -1,0 +1,31 @@
+# ---------- .NET ----------
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage/
+
+# ---------- Node / Expo ----------
+node_modules/
+.expo/
+dist/
+web-build/
+npm-debug.log*
+yarn-error.log*
+
+# ---------- Secrets / environment ----------
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+
+# ---------- Editors / OS ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
