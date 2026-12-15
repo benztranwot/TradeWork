@@ -1,5 +1,7 @@
 export const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
 
+const requestTimeoutMs = 10_000;
+
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
@@ -20,16 +22,34 @@ export async function apiGet<T>(
     throw new Error("EXPO_PUBLIC_API_URL is not set");
   }
 
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    headers: { Accept: "application/json" },
-    signal,
-  });
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, requestTimeoutMs);
 
-  const body: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new ApiError(response.status, body);
+  if (signal?.aborted) {
+    abort();
   }
+  signal?.addEventListener("abort", abort);
 
-  return body as T;
+  try {
+    const response = await fetch(`${apiBaseUrl}${path}`, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const body: unknown = await response.json().catch(() => null);
+      throw new ApiError(response.status, body);
+    }
+
+    return (await response.json()) as T;
+  } catch (error) {
+    if (controller.signal.aborted && !signal?.aborted) {
+      throw new Error(`Request timed out after ${requestTimeoutMs / 1000} s`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
 }
