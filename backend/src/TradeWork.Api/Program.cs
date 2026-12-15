@@ -9,7 +9,15 @@ var connectionString =
     builder.Configuration.GetConnectionString("Postgres")
     ?? throw new InvalidOperationException("Connection string 'Postgres' is not configured.");
 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
 builder.Services.AddInfrastructure(connectionString);
+
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()
+    )
+);
 
 builder
     .Services.AddHealthChecks()
@@ -21,6 +29,8 @@ builder
     );
 
 var app = builder.Build();
+
+app.UseCors();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 

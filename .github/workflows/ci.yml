@@ -17,6 +17,8 @@ jobs:
   backend:
     name: Backend build and test
     runs-on: ubuntu-latest
+    env:
+      ConnectionStrings__Postgres: Host=localhost;Database=tradework_ci;Username=ci
     defaults:
       run:
         working-directory: backend
