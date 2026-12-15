@@ -10,6 +10,45 @@ electricians, plumbers, HVAC technicians and landscapers. Clients post jobs; pro
 - **DevOps:** Docker, GitHub Actions, Azure
 - **Performance:** k6, nginx, Redis, PgBouncer, Postgres read replica, Prometheus + Grafana
 
+## Local setup
+
+Requires Docker Desktop, the .NET 10 SDK and Node.js 24.
+
+### Database
+
+```
+cp .env.example .env
+docker compose up -d --wait
+```
+
+Set your own `POSTGRES_PASSWORD` in `.env` (letters and digits). The `POSTGRES_*` values only configure the
+Docker container. Postgres listens on `localhost:5433`.
+
+### API and migrations
+
+The API and the Migrator read `ConnectionStrings:Postgres` from the shared `tradework-dev` user-secrets store
+(or from the `ConnectionStrings__Postgres` environment variable). Use the same database, user and password as `.env`:
+
+```
+dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5433;Database=tradework;Username=tradework;Password=<your-password>" --project backend/src/TradeWork.Api
+dotnet run --project backend/src/TradeWork.Migrator
+dotnet run --project backend/src/TradeWork.Api
+```
+
+The API listens on `http://localhost:5080` (`/health/live`, `/health/ready`).
+
+### Mobile and web
+
+```
+cd mobile
+cp .env.example .env
+npm install
+npx expo start
+```
+
+Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN IP (for example `http://192.168.1.50:5080`) so a
+phone on the same Wi-Fi can reach the API. Press `w` for the web version, or scan the QR code with Expo Go.
+
 ## Status
 
 Work in progress.

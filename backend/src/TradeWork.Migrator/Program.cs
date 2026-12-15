@@ -1,8 +1,18 @@
 ﻿using DbUp;
+using Microsoft.Extensions.Configuration;
 
-var connectionString =
-    Environment.GetEnvironmentVariable("ConnectionStrings__Postgres")
-    ?? "Host=localhost;Port=5433;Database=tradework;Username=tradework;Password=tradework_dev";
+var configuration = new ConfigurationBuilder()
+    .AddUserSecrets<Program>(optional: true)
+    .AddEnvironmentVariables()
+    .Build();
+
+var connectionString = configuration.GetConnectionString("Postgres");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    Console.Error.WriteLine("Connection string 'Postgres' is not configured.");
+    return 1;
+}
 
 EnsureDatabase.For.PostgresqlDatabase(connectionString);
 
