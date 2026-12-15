@@ -1,6 +1,36 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using TradeWork.Api.Health;
+using TradeWork.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
+
+var connectionString =
+    builder.Configuration.GetConnectionString("Postgres")
+    ?? throw new InvalidOperationException("Connection string 'Postgres' is not configured.");
+
+builder.Services.AddInfrastructure(connectionString);
+
+builder
+    .Services.AddHealthChecks()
+    .AddCheck<PostgresHealthCheck>(
+        "postgres",
+        HealthStatus.Unhealthy,
+        new[] { "ready" },
+        TimeSpan.FromSeconds(3)
+    );
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+
+app.MapHealthChecks(
+    "/health/ready",
+    new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready"),
+        ResponseWriter = HealthResponseWriter.WriteJson,
+    }
+);
 
 app.Run();
