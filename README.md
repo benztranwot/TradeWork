@@ -49,6 +49,14 @@ npx expo start
 Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN IP (for example `http://192.168.1.50:5080`) so a
 phone on the same Wi-Fi can reach the API. Press `w` for the web version, or scan the QR code with Expo Go.
 
+### Run the backend in Docker
+
+```
+docker compose --profile app up -d --build --wait
+```
+
+Starts Postgres, applies migrations and serves the API at http://localhost:8080.
+
 ## Status
 
 Work in progress.
