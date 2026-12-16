@@ -163,6 +163,15 @@ jobs:
           name: web
           path: dist
 
+      - name: Confirm this release is still live
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if ! curl --silent --show-error --max-time 90 --retry 3 --retry-all-errors "$API_URL/version" | grep --quiet "$GITHUB_SHA"; then
+            echo "The live API is not version $GITHUB_SHA. Deploy from the latest run on main."
+            exit 1
+          fi
+
       - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:

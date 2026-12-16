@@ -21,3 +21,9 @@
 ## Database
 
 Migrations run from `ghcr.io/benztranwot/tradework-migrator` over Neon's direct connection.
+
+## Releases
+
+- Migrations must work with both the previous and the new API version.
+- To remove or rename a column, first release an API that no longer uses it, then drop it in a later release.
+- If a deployment fails after a migration, fix the problem and release again instead of reversing the migration.
