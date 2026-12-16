@@ -1,6 +1,8 @@
 export const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
 
-const requestTimeoutMs = 10_000;
+const defaultTimeoutMs = 10_000;
+
+type ApiGetOptions = { signal?: AbortSignal; timeoutMs?: number };
 
 export class ApiError extends Error {
   readonly status: number;
@@ -16,7 +18,7 @@ export class ApiError extends Error {
 
 export async function apiGet<T>(
   path: string,
-  signal?: AbortSignal,
+  { signal, timeoutMs = defaultTimeoutMs }: ApiGetOptions = {},
 ): Promise<T> {
   if (!apiBaseUrl) {
     throw new Error("EXPO_PUBLIC_API_URL is not set");
@@ -24,7 +26,7 @@ export async function apiGet<T>(
 
   const controller = new AbortController();
   const abort = () => controller.abort();
-  const timer = setTimeout(abort, requestTimeoutMs);
+  const timer = setTimeout(abort, timeoutMs);
 
   if (signal?.aborted) {
     abort();
@@ -45,7 +47,7 @@ export async function apiGet<T>(
     return (await response.json()) as T;
   } catch (error) {
     if (controller.signal.aborted && !signal?.aborted) {
-      throw new Error(`Request timed out after ${requestTimeoutMs / 1000} s`);
+      throw new Error(`Request timed out after ${timeoutMs / 1000} s`);
     }
     throw error;
   } finally {

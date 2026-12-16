@@ -73,7 +73,102 @@ jobs:
           tags: |
             ghcr.io/benztranwot/tradework-${{ matrix.target }}:${{ github.sha }}
             ghcr.io/benztranwot/tradework-${{ matrix.target }}:latest
+          build-args: |
+            APP_VERSION=${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+  web:
+    name: Web type check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build the web app
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+        run: npx expo export --platform web
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Save the web build
+        uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: mobile/dist
+          if-no-files-found: error
+
+  deploy-api:
+    name: Deploy API
+    if: github.event_name == 'push'
+    needs: images
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Apply database migrations
+        env:
+          ConnectionStrings__Postgres: ${{ secrets.PRODUCTION_DATABASE }}
+        run: docker run --rm --env ConnectionStrings__Postgres "ghcr.io/benztranwot/tradework-migrator:$GITHUB_SHA"
+
+      - name: Deploy the new image
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          image="ghcr.io%2Fbenztranwot%2Ftradework-api%3A$GITHUB_SHA"
+          curl --fail --silent --show-error --output /dev/null --request POST "$DEPLOY_HOOK_URL&imgURL=$image"
+
+      - name: Wait for the new version
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl --silent --max-time 10 "$API_URL/version" | grep --quiet "$GITHUB_SHA"; then
+              echo "Version $GITHUB_SHA is live"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Version $GITHUB_SHA is not live after 10 minutes"
+          exit 1
+
+      - name: Check the database connection
+        run: curl --fail --silent --show-error --max-time 60 --retry 5 --retry-all-errors "$API_URL/health/ready"
+
+  deploy-web:
+    name: Deploy web
+    if: github.event_name == 'push'
+    needs: [web, deploy-api]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Download the web build
+        uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: dist
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true

@@ -1,10 +1,36 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { apiBaseUrl } from "@/api/client";
 import { getReadiness, type HealthReport } from "@/api/health";
 
-function describe(health: UseQueryResult<HealthReport>) {
+const slowAfterMs = 5_000;
+
+function useIsSlow(active: boolean) {
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setIsSlow(true), slowAfterMs);
+    return () => {
+      clearTimeout(timer);
+      setIsSlow(false);
+    };
+  }, [active]);
+
+  return isSlow;
+}
+
+function describe(health: UseQueryResult<HealthReport>, isSlow: boolean) {
+  if (health.isFetching && isSlow) {
+    return {
+      text: "Waking up the server. This can take a minute…",
+      color: "#d97706",
+    };
+  }
   if (health.isPending) {
     return { text: "API: checking…", color: "#6b7280" };
   }
@@ -27,7 +53,8 @@ export default function HomeScreen() {
     retry: false,
   });
 
-  const status = describe(health);
+  const isSlow = useIsSlow(health.isFetching);
+  const status = describe(health, isSlow);
 
   return (
     <View style={styles.container}>

@@ -1,5 +1,7 @@
 import { ApiError, apiGet } from "./client";
 
+const coldStartTimeoutMs = 90_000;
+
 export type HealthStatus = "Healthy" | "Degraded" | "Unhealthy";
 
 export type HealthCheck = { status: HealthStatus; durationMs: number };
@@ -42,7 +44,10 @@ export async function getReadiness(
   let body: unknown;
 
   try {
-    body = await apiGet<unknown>("/health/ready", signal);
+    body = await apiGet<unknown>("/health/ready", {
+      signal,
+      timeoutMs: coldStartTimeoutMs,
+    });
   } catch (error) {
     if (
       error instanceof ApiError &&

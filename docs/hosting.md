@@ -1,9 +1,10 @@
 # Hosting
 
-| Part     | Service            | Plan | Region               |
-| -------- | ------------------ | ---- | -------------------- |
-| Database | Neon, Postgres 16  | Free | AWS US East 2 (Ohio) |
-| API      | Render web service | Free | Ohio                 |
+| Part     | Service               | Plan | Region               |
+| -------- | --------------------- | ---- | -------------------- |
+| Database | Neon, Postgres 16     | Free | AWS US East 2 (Ohio) |
+| API      | Render web service    | Free | Ohio                 |
+| Web app  | Azure Static Web Apps | Free | Global               |
 
 ## API
 
@@ -15,6 +16,7 @@
 | ----------------------------- | ------------------------------ |
 | `PORT`                        | `8080`                         |
 | `ConnectionStrings__Postgres` | Secret, direct Neon connection |
+| `Cors__AllowedOrigins__0`     | The web app's URL              |
 
 ## Database
 
