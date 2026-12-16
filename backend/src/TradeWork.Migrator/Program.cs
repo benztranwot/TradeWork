@@ -1,5 +1,5 @@
-﻿using DbUp;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
+using TradeWork.Migrator;
 
 var configuration = new ConfigurationBuilder()
     .AddUserSecrets<Program>(optional: true)
@@ -14,16 +14,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
     return 1;
 }
 
-EnsureDatabase.For.PostgresqlDatabase(connectionString);
-
-var upgrader = DeployChanges
-    .To.PostgresqlDatabase(connectionString)
-    .WithScriptsFromFileSystem(Path.Combine(AppContext.BaseDirectory, "Migrations"))
-    .WithTransactionPerScript()
-    .LogToConsole()
-    .Build();
-
-var result = upgrader.PerformUpgrade();
+var result = DatabaseMigrator.Run(connectionString);
 
 if (!result.Successful)
 {
