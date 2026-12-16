@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
 using Npgsql;
 
 namespace TradeWork.Api.IntegrationTests;
@@ -34,7 +35,8 @@ public class RegisterEndpointTests(ApiFactory factory) : IClassFixture<ApiFactor
 
         var storedHash = await GetPasswordHashAsync(email);
         Assert.NotNull(storedHash);
-        Assert.DoesNotContain(Password, storedHash);
+        Assert.Equal(PasswordVerificationResult.Success, Verify(storedHash, Password));
+        Assert.Equal(PasswordVerificationResult.Failed, Verify(storedHash, "wrong-password"));
     }
 
     [Fact]
@@ -70,6 +72,9 @@ public class RegisterEndpointTests(ApiFactory factory) : IClassFixture<ApiFactor
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    private static PasswordVerificationResult Verify(string hash, string password) =>
+        new PasswordHasher<object>().VerifyHashedPassword(new object(), hash, password);
 
     private static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
 
