@@ -43,4 +43,10 @@ app.MapHealthChecks(
     }
 );
 
+app.MapGet(
+    "/version",
+    (IConfiguration configuration) =>
+        Results.Ok(new { version = configuration["APP_VERSION"] ?? "dev" })
+);
+
 app.Run();

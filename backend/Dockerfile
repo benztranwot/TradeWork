@@ -23,6 +23,8 @@ ENTRYPOINT ["dotnet", "TradeWork.Migrator.dll"]
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
 WORKDIR /app
 COPY --from=build /out/api ./
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "TradeWork.Api.dll"]

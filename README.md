@@ -3,11 +3,13 @@
 A marketplace that connects homeowners and landlords with tradespeople: general contractors,
 electricians, plumbers, HVAC technicians and landscapers. Clients post jobs; pros bid on them.
 
+**Live demo:** https://delightful-mushroom-02b1deb10.8.azurestaticapps.net (the free server sleeps when idle, so the first load can take a minute)
+
 ## Tech stack
 
 - **API:** ASP.NET Core (.NET 10), Dapper, PostgreSQL
 - **Mobile + web:** React Native (Expo), TypeScript
-- **DevOps:** Docker, GitHub Actions, Azure
+- **DevOps:** Docker, GitHub Actions, Render, Neon, Azure Static Web Apps
 - **Performance:** k6, nginx, Redis, PgBouncer, Postgres read replica, Prometheus + Grafana
 
 ## Local setup
