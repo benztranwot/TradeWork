@@ -37,6 +37,8 @@ dotnet run --project backend/src/TradeWork.Migrator
 dotnet run --project backend/src/TradeWork.Api
 ```
 
+Set `Jwt:SigningKey` the same way, and `JWT_SIGNING_KEY` in `.env`. Use a random Base64 value of at least 32 bytes.
+
 The API listens on `http://localhost:5080` (`/health/live`, `/health/ready`).
 
 ### Mobile and web

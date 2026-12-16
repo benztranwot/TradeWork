@@ -5,6 +5,7 @@ using TradeWork.Api.Auth;
 using TradeWork.Api.Health;
 using TradeWork.Application.Users;
 using TradeWork.Infrastructure;
+using TradeWork.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,8 +15,16 @@ var connectionString =
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
-builder.Services.AddInfrastructure(connectionString);
+var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+
+builder.Services.AddInfrastructure(connectionString, jwtOptions);
 builder.Services.AddSingleton<RegisterUserHandler>();
+builder.Services.AddSingleton<LoginHandler>();
+
+builder.Services.AddJwtAuthentication(jwtOptions);
+builder.Services.AddAuthRateLimit(
+    builder.Configuration.GetValue("RateLimits:AuthRequestsPerMinute", 10)
+);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
@@ -41,10 +50,18 @@ builder
 
 var app = builder.Build();
 
+if (app.Configuration["ClientIpHeader"] is { Length: > 0 } clientIpHeader)
+{
+    app.UseClientIpHeader(clientIpHeader);
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.UseCors();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 

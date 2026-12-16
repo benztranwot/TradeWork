@@ -17,6 +17,8 @@
 | `PORT`                        | `8080`                         |
 | `ConnectionStrings__Postgres` | Secret, direct Neon connection |
 | `Cors__AllowedOrigins__0`     | The web app's URL              |
+| `Jwt__SigningKey`             | Secret, random 32-byte Base64  |
+| `ClientIpHeader`              | `CF-Connecting-IP`             |
 
 ## Database
 
