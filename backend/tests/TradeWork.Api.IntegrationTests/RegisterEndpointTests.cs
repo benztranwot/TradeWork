@@ -6,7 +6,8 @@ using Npgsql;
 
 namespace TradeWork.Api.IntegrationTests;
 
-public class RegisterEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
+[Collection(ApiCollection.Name)]
+public class RegisterEndpointTests(ApiFactory factory)
 {
     private const string Password = "correct-horse-battery";
 

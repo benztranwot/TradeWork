@@ -13,4 +13,8 @@ public sealed class PasswordHasher : IPasswordHasher
     );
 
     public string Hash(string password) => _hasher.HashPassword(NoUser, password);
+
+    public bool Verify(string passwordHash, string password) =>
+        _hasher.VerifyHashedPassword(NoUser, passwordHash, password)
+        != PasswordVerificationResult.Failed;
 }

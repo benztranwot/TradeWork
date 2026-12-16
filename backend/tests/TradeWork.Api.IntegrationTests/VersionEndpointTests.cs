@@ -1,10 +1,9 @@
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TradeWork.Api.IntegrationTests;
 
-public class VersionEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+[Collection(ApiCollection.Name)]
+public class VersionEndpointTests(ApiFactory factory)
 {
     [Fact]
     public async Task Version_ReturnsConfiguredVersion()

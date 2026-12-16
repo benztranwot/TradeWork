@@ -31,8 +31,11 @@ Docker container. Postgres listens on `localhost:5433`.
 The API and the Migrator read `ConnectionStrings:Postgres` from the shared `tradework-dev` user-secrets store
 (or from the `ConnectionStrings__Postgres` environment variable). Use the same database, user and password as `.env`:
 
+`Jwt:SigningKey` signs the login tokens. Use a random Base64 value of at least 32 bytes.
+
 ```
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5433;Database=tradework;Username=tradework;Password=<your-password>" --project backend/src/TradeWork.Api
+dotnet user-secrets set "Jwt:SigningKey" "<random-base64-key>" --project backend/src/TradeWork.Api
 dotnet run --project backend/src/TradeWork.Migrator
 dotnet run --project backend/src/TradeWork.Api
 ```
@@ -52,6 +55,8 @@ Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN IP (for exampl
 phone on the same Wi-Fi can reach the API. Press `w` for the web version, or scan the QR code with Expo Go.
 
 ### Run the backend in Docker
+
+Set `JWT_SIGNING_KEY` in `.env` to a random Base64 value of at least 32 bytes, then run:
 
 ```
 docker compose --profile app up -d --build --wait
