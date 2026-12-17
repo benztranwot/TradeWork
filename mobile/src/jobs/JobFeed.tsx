@@ -12,7 +12,8 @@ export function JobFeed() {
   const [tradeId, setTradeId] = useState<number>();
   const jobs = useJobFeed(tradeId);
   const trades = useTrades();
-  const showFilter = !trades.isPending && !jobs.isLoadingError;
+  const showFilter =
+    trades.isSuccess || (trades.isError && !jobs.isLoadingError);
 
   return (
     <JobList
