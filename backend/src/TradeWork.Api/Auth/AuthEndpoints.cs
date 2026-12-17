@@ -72,12 +72,7 @@ public static class AuthEndpoints
         CancellationToken cancellationToken
     )
     {
-        if (!Guid.TryParse(principal.FindFirstValue("sub"), out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        var user = await users.FindByIdAsync(userId, cancellationToken);
+        var user = await users.FindByIdAsync(principal.GetUserId(), cancellationToken);
         return user is null ? Results.Unauthorized() : Results.Ok(UserResponse.From(user));
     }
 }
