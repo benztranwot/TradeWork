@@ -41,7 +41,6 @@ export const signUpSchema = z.object({
 });
 
 export type Role = z.infer<typeof roleSchema>;
-export type User = z.infer<typeof userSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
@@ -56,12 +55,4 @@ export async function login(input: SignInInput): Promise<Session> {
 
 export async function register(input: SignUpInput): Promise<void> {
   await apiRequest("/api/v1/auth/register", { method: "POST", body: input });
-}
-
-export async function getMe(
-  accessToken: string,
-  signal?: AbortSignal,
-): Promise<User> {
-  const body = await apiRequest("/api/v1/me", { accessToken, signal });
-  return userSchema.parse(body);
 }

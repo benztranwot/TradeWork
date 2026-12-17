@@ -13,9 +13,13 @@ function RootNavigator() {
   }
 
   return (
-    <Stack screenOptions={{ title: "TradeWork" }}>
+    <Stack screenOptions={{ headerTransparent: false, title: "TradeWork" }}>
       <Stack.Protected guard={session !== null}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="jobs/[id]" />
+      </Stack.Protected>
+      <Stack.Protected guard={session?.user.role === "Client"}>
+        <Stack.Screen name="jobs/new" />
       </Stack.Protected>
       <Stack.Protected guard={session === null}>
         <Stack.Screen name="sign-in" />
