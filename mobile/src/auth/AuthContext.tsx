@@ -75,21 +75,34 @@ export function AuthProvider({ children }: PropsWithChildren) {
     endSession();
   }, [endSession]);
 
-  useEffect(
-    () =>
-      queryClient.getQueryCache().subscribe((event) => {
-        if (
-          event.type === "updated" &&
-          event.action.type === "error" &&
-          event.action.error instanceof ApiError &&
-          event.action.error.status === 401
-        ) {
-          endSession();
-          void clearSession().catch(() => undefined);
+  useEffect(() => {
+    const endSessionIfExpired = (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        endSession();
+        void clearSession().catch(() => undefined);
+      }
+    };
+
+    const stopWatchingQueries = queryClient
+      .getQueryCache()
+      .subscribe((event) => {
+        if (event.type === "updated" && event.action.type === "error") {
+          endSessionIfExpired(event.action.error);
         }
-      }),
-    [endSession],
-  );
+      });
+    const stopWatchingMutations = queryClient
+      .getMutationCache()
+      .subscribe((event) => {
+        if (event.type === "updated" && event.action.type === "error") {
+          endSessionIfExpired(event.action.error);
+        }
+      });
+
+    return () => {
+      stopWatchingQueries();
+      stopWatchingMutations();
+    };
+  }, [endSession]);
 
   return (
     <AuthContext value={{ isRestoring, session, signIn, signUp, signOut }}>

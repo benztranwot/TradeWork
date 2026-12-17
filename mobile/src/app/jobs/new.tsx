@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { Link, router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { StyleSheet } from "react-native";
@@ -27,15 +28,23 @@ export default function PostJobScreen() {
     },
   });
 
+  const { mutateAsync } = useMutation({
+    mutationFn: (input: PostJobInput) => postJob(accessToken, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: jobsKey });
+    },
+  });
+
   const submit = useSubmitOnce(
     handleSubmit(async (input) => {
-      try {
-        const job = await postJob(accessToken, input);
-        void queryClient.invalidateQueries({ queryKey: jobsKey });
-        router.replace({ pathname: "/jobs/[id]", params: { id: job.id } });
-      } catch (error) {
-        setError("root", { message: describeError(error) });
-      }
+      await mutateAsync(input, {
+        onSuccess: (job) => {
+          router.replace({ pathname: "/jobs/[id]", params: { id: job.id } });
+        },
+        onError: (error) => {
+          setError("root", { message: describeError(error) });
+        },
+      }).catch(() => undefined);
     }),
   );
 
