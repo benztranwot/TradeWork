@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Health;
+using TradeWork.Api.Jobs;
+using TradeWork.Api.Trades;
+using TradeWork.Application.Jobs;
 using TradeWork.Application.Users;
 using TradeWork.Infrastructure;
 using TradeWork.Infrastructure.Auth;
@@ -20,7 +23,7 @@ var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? ne
 builder.Services.AddInfrastructure(connectionString, jwtOptions);
 builder.Services.AddSingleton<RegisterUserHandler>();
 builder.Services.AddSingleton<LoginHandler>();
-
+builder.Services.AddSingleton<PostJobHandler>();
 builder.Services.AddJwtAuthentication(jwtOptions);
 builder.Services.AddAuthRateLimit(
     builder.Configuration.GetValue("RateLimits:AuthRequestsPerMinute", 10)
@@ -81,5 +84,7 @@ app.MapGet(
 );
 
 app.MapAuthEndpoints();
+app.MapTradeEndpoints();
+app.MapJobEndpoints();
 
 app.Run();
