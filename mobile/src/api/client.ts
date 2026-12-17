@@ -84,6 +84,9 @@ export function describeError(error: unknown) {
   if (error.status === 429) {
     return "Too many attempts. Wait a minute and try again.";
   }
+  if (error.status === 404) {
+    return "We couldn't find what you were looking for.";
+  }
   if (error.status === 401 || error.status === 409) {
     return error.title ?? "Please check your details and try again.";
   }

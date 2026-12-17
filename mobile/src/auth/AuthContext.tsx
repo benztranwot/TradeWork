@@ -105,3 +105,7 @@ export function useAuth() {
   }
   return value;
 }
+
+export function useAccessToken() {
+  return useAuth().session?.accessToken ?? "";
+}

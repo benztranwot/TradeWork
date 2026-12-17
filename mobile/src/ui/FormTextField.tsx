@@ -38,7 +38,11 @@ export function FormTextField<T extends FieldValues>({
         accessibilityLabel={label}
         onBlur={field.onBlur}
         onChangeText={field.onChange}
-        style={[styles.input, error ? styles.inputInvalid : null]}
+        style={[
+          styles.input,
+          inputProps.multiline && styles.inputMultiline,
+          error ? styles.inputInvalid : null,
+        ]}
         value={field.value}
       />
       {error ? (
@@ -63,6 +67,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
+  inputMultiline: { minHeight: 120, textAlignVertical: "top" },
   inputInvalid: { borderColor: colors.error },
   error: { color: colors.error, fontSize: 14 },
 });

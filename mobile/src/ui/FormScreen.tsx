@@ -1,11 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-} from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 
 import { Button } from "./Button";
 import { colors } from "./theme";
@@ -32,41 +26,38 @@ export function FormScreen({
   const isSlow = useIsSlow(isSubmitting);
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
       style={styles.screen}
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {children}
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {error}
         </Text>
-        {children}
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        ) : null}
-        <Button
-          disabled={isSubmitting}
-          label={isSubmitting ? "Please wait…" : submitLabel}
-          onPress={onSubmit}
-        />
-        {isSlow ? (
-          <Text style={styles.muted}>
-            Waking up the server. This can take a minute…
-          </Text>
-        ) : null}
-        {isSubmitting ? null : footer}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      ) : null}
+      <Button
+        disabled={isSubmitting}
+        label={isSubmitting ? "Please wait…" : submitLabel}
+        onPress={onSubmit}
+      />
+      {isSlow ? (
+        <Text style={styles.muted}>
+          Waking up the server. This can take a minute…
+        </Text>
+      ) : null}
+      {isSubmitting ? null : footer}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surface, flex: 1 },
+  screen: { backgroundColor: colors.surface },
   content: {
     alignSelf: "center",
     flexGrow: 1,
