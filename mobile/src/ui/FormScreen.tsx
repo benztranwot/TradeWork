@@ -59,7 +59,7 @@ export function FormScreen({
             Waking up the server. This can take a minute…
           </Text>
         ) : null}
-        {footer}
+        {isSubmitting ? null : footer}
       </ScrollView>
     </KeyboardAvoidingView>
   );

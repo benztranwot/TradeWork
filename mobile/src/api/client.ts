@@ -36,6 +36,10 @@ export async function apiRequest(
     throw new Error("EXPO_PUBLIC_API_URL is not set");
   }
 
+  if (!__DEV__ && !apiBaseUrl.startsWith("https://")) {
+    throw new Error("EXPO_PUBLIC_API_URL must use HTTPS");
+  }
+
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timer = setTimeout(abort, timeoutMs);

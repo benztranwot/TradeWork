@@ -9,6 +9,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { colors } from "@/ui/theme";
+import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -17,13 +18,15 @@ export default function SignInScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  const submit = handleSubmit(async (input) => {
-    try {
-      await signIn(input);
-    } catch (error) {
-      setError("root", { message: describeError(error) });
-    }
-  });
+  const submit = useSubmitOnce(
+    handleSubmit(async (input) => {
+      try {
+        await signIn(input);
+      } catch (error) {
+        setError("root", { message: describeError(error) });
+      }
+    }),
+  );
 
   return (
     <FormScreen

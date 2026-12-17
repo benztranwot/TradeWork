@@ -10,6 +10,7 @@ import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { RolePicker } from "@/ui/RolePicker";
 import { colors } from "@/ui/theme";
+import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
@@ -18,13 +19,15 @@ export default function SignUpScreen() {
     defaultValues: { displayName: "", email: "", password: "", role: "Client" },
   });
 
-  const submit = handleSubmit(async (input) => {
-    try {
-      await signUp(input);
-    } catch (error) {
-      setError("root", { message: describeError(error) });
-    }
-  });
+  const submit = useSubmitOnce(
+    handleSubmit(async (input) => {
+      try {
+        await signUp(input);
+      } catch (error) {
+        setError("root", { message: describeError(error) });
+      }
+    }),
+  );
 
   return (
     <FormScreen

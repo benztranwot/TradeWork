@@ -53,7 +53,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(async (input: SignInInput) => {
     const newSession = await login(input);
-    await writeSession(JSON.stringify(newSession));
+    await writeSession(JSON.stringify(newSession)).catch(() => undefined);
     setSession(newSession);
   }, []);
 
@@ -65,11 +65,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [signIn],
   );
 
-  const signOut = useCallback(async () => {
+  const endSession = useCallback(() => {
     setSession(null);
     queryClient.clear();
-    await clearSession();
   }, []);
+
+  const signOut = useCallback(async () => {
+    await clearSession();
+    endSession();
+  }, [endSession]);
 
   useEffect(
     () =>
@@ -80,10 +84,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
           event.action.error instanceof ApiError &&
           event.action.error.status === 401
         ) {
-          void signOut();
+          endSession();
+          void clearSession().catch(() => undefined);
         }
       }),
-    [signOut],
+    [endSession],
   );
 
   return (

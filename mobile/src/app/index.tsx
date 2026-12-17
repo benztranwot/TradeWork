@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { getMe } from "@/api/auth";
@@ -10,6 +11,7 @@ import { useIsSlow } from "@/ui/useIsSlow";
 
 export default function HomeScreen() {
   const { session, signOut } = useAuth();
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const accessToken = session?.accessToken ?? "";
 
   const me = useQuery({
@@ -24,6 +26,15 @@ export default function HomeScreen() {
   }
 
   const user = me.data ?? session.user;
+
+  const handleSignOut = async () => {
+    setSignOutFailed(false);
+    try {
+      await signOut();
+    } catch {
+      setSignOutFailed(true);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -43,7 +54,12 @@ export default function HomeScreen() {
           {describeError(me.error)}
         </Text>
       ) : null}
-      <Button label="Sign out" onPress={() => void signOut()} />
+      {signOutFailed ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          Couldn't sign out. Please try again.
+        </Text>
+      ) : null}
+      <Button label="Sign out" onPress={() => void handleSignOut()} />
     </View>
   );
 }
