@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using TradeWork.Api.Auth;
 using TradeWork.Application.Jobs;
+using TradeWork.Domain.Users;
 
 namespace TradeWork.Api.Jobs;
 
@@ -64,11 +65,15 @@ public static class JobEndpoints
 
     private static async Task<IResult> GetAsync(
         Guid id,
+        ClaimsPrincipal principal,
         IJobRepository jobs,
         CancellationToken cancellationToken
     )
     {
         var job = await jobs.FindByIdAsync(id, cancellationToken);
-        return job is null ? Results.NotFound() : Results.Ok(job);
+        return job is not null && CanView(principal, job) ? Results.Ok(job) : Results.NotFound();
     }
+
+    private static bool CanView(ClaimsPrincipal principal, JobDetails job) =>
+        principal.IsInRole(nameof(UserRole.Pro)) || job.ClientId == principal.GetUserId();
 }

@@ -138,6 +138,19 @@ public class JobEndpointsTests(ApiFactory factory)
         Assert.Equal(expected, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Get_HidesJobFromOtherClients()
+    {
+        var owner = await factory.CreateSignedInClientAsync("Client");
+        var otherClient = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        var url = (await PostJobAsync(owner)).Headers.Location;
+
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await pro.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherClient.GetAsync(url)).StatusCode);
+    }
+
     private static Task<HttpResponseMessage> PostJobAsync(
         HttpClient client,
         string title = "Fix a tap",

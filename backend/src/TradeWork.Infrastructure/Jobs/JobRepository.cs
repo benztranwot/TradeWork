@@ -51,7 +51,7 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
     public async Task<JobDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         const string sql = $"""
-            SELECT {SummaryColumns}, j.description
+            SELECT {SummaryColumns}, j.client_id AS ClientId, j.description
             FROM jobs j
             JOIN trades t ON t.id = j.trade_id
             WHERE j.id = @Id
