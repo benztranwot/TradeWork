@@ -8,11 +8,17 @@ import { useTrades } from "./queries";
 
 type TradePickerProps = {
   value: number | undefined;
-  onChange: (tradeId: number) => void;
+  onChange: (tradeId: number | undefined) => void;
   error?: string;
+  includeAll?: boolean;
 };
 
-export function TradePicker({ value, onChange, error }: TradePickerProps) {
+export function TradePicker({
+  value,
+  onChange,
+  error,
+  includeAll = false,
+}: TradePickerProps) {
   const trades = useTrades();
 
   if (trades.isPending) {
@@ -24,6 +30,11 @@ export function TradePicker({ value, onChange, error }: TradePickerProps) {
     );
   }
 
+  const options = [
+    ...(includeAll ? [{ id: undefined, name: "All trades" }] : []),
+    ...trades.data,
+  ];
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Trade</Text>
@@ -32,13 +43,13 @@ export function TradePicker({ value, onChange, error }: TradePickerProps) {
         accessibilityRole="radiogroup"
         style={styles.options}
       >
-        {trades.data.map((trade) => {
+        {options.map((trade) => {
           const isSelected = trade.id === value;
           return (
             <Pressable
               accessibilityRole="radio"
               aria-checked={isSelected}
-              key={trade.id}
+              key={trade.name}
               onPress={() => onChange(trade.id)}
               style={[styles.option, isSelected && styles.optionSelected]}
             >

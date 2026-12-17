@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { getJob, getMyJobs, getTrades } from "@/api/jobs";
+import { getJob, getJobFeed, getMyJobs, getTrades } from "@/api/jobs";
 import { useAccessToken } from "@/auth/AuthContext";
 
 export const jobsKey = ["jobs"];
@@ -20,6 +20,19 @@ export function useMyJobs() {
     queryKey: [...jobsKey, "mine"],
     queryFn: ({ pageParam, signal }) =>
       getMyJobs(accessToken, pageParam, signal),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    enabled: accessToken !== "",
+  });
+}
+
+export function useJobFeed(tradeId: number | undefined) {
+  const accessToken = useAccessToken();
+
+  return useInfiniteQuery({
+    queryKey: [...jobsKey, "feed", tradeId ?? "all"],
+    queryFn: ({ pageParam, signal }) =>
+      getJobFeed(accessToken, tradeId, pageParam, signal),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: accessToken !== "",

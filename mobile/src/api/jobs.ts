@@ -100,6 +100,20 @@ export async function getMyJobs(
   return jobPageSchema.parse(body);
 }
 
+export async function getJobFeed(
+  accessToken: string,
+  tradeId: number | undefined,
+  page: number,
+  signal?: AbortSignal,
+): Promise<JobPage> {
+  const filter = tradeId === undefined ? "" : `&tradeId=${tradeId}`;
+  const body = await apiRequest(`/api/v1/jobs/feed?page=${page}${filter}`, {
+    accessToken,
+    signal,
+  });
+  return jobPageSchema.parse(body);
+}
+
 export async function getJob(
   accessToken: string,
   id: string,
