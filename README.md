@@ -54,6 +54,8 @@ npx expo start
 Set `EXPO_PUBLIC_API_URL` in `mobile/.env` to your computer's LAN IP (for example `http://192.168.1.50:5080`) so a
 phone on the same Wi-Fi can reach the API. Press `w` for the web version, or scan the QR code with Expo Go.
 
+Plain HTTP only works in development. Production builds require an `https://` API URL.
+
 ### Run the backend in Docker
 
 Set `JWT_SIGNING_KEY` in `.env` to a random Base64 value of at least 32 bytes, then run:

@@ -1,13 +1,39 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { useState } from "react";
+import Head from "expo-router/head";
 
-export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient());
+import { queryClient } from "@/api/queryClient";
+import { AuthProvider, useAuth } from "@/auth/AuthContext";
+
+function RootNavigator() {
+  const { isRestoring, session } = useAuth();
+
+  if (isRestoring) {
+    return null;
+  }
 
   return (
+    <Stack screenOptions={{ title: "TradeWork" }}>
+      <Stack.Protected guard={session !== null}>
+        <Stack.Screen name="index" />
+      </Stack.Protected>
+      <Stack.Protected guard={session === null}>
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ title: "TradeWork" }} />
+      <Head>
+        <title>TradeWork</title>
+      </Head>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
