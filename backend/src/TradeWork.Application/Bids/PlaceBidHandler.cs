@@ -36,14 +36,15 @@ public sealed class PlaceBidHandler(IJobRepository jobs, IBidRepository bids)
             BidStatus.Pending
         );
 
-        if (!await bids.TryAddAsync(bid, cancellationToken))
+        var added = await bids.TryAddAsync(bid, cancellationToken);
+        var saved = await bids.FindByJobAndProAsync(jobId, proId, cancellationToken);
+        if (saved is null)
         {
-            return new PlaceBidResult(PlaceBidOutcome.AlreadyBid);
+            return new PlaceBidResult(PlaceBidOutcome.JobNotOpen);
         }
 
-        return new PlaceBidResult(
-            PlaceBidOutcome.Placed,
-            await bids.FindByJobAndProAsync(jobId, proId, cancellationToken)
-        );
+        return added
+            ? new PlaceBidResult(PlaceBidOutcome.Placed, saved)
+            : new PlaceBidResult(PlaceBidOutcome.AlreadyBid);
     }
 }

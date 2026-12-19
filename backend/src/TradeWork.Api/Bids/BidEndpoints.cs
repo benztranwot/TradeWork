@@ -14,6 +14,9 @@ public static class BidEndpoints
 
         group.MapPost("/", PlaceAsync).RequireAuthorization(AuthPolicies.Pro);
         group.MapGet("/", ListAsync);
+        group
+            .MapPost("/{bidId:guid}/accept", AcceptAsync)
+            .RequireAuthorization(AuthPolicies.Client);
     }
 
     private static async Task<IResult> PlaceAsync(
@@ -70,6 +73,32 @@ public static class BidEndpoints
         return job.ClientId == userId
             ? Results.Ok(await bids.ListByJobAsync(jobId, cancellationToken))
             : Results.NotFound();
+    }
+
+    private static async Task<IResult> AcceptAsync(
+        Guid jobId,
+        Guid bidId,
+        ClaimsPrincipal principal,
+        AcceptBidHandler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.HandleAsync(
+            jobId,
+            bidId,
+            principal.GetUserId(),
+            cancellationToken
+        );
+
+        return result.Outcome switch
+        {
+            AcceptBidOutcome.Accepted => Results.Ok(result.Bid),
+            AcceptBidOutcome.NotFound => Results.NotFound(),
+            AcceptBidOutcome.JobAlreadyAwarded => Conflict(
+                "You've already accepted another bid for this job."
+            ),
+            _ => throw new InvalidOperationException($"Unexpected outcome {result.Outcome}."),
+        };
     }
 
     private static IResult Conflict(string title) =>

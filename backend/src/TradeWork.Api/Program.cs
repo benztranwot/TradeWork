@@ -27,6 +27,7 @@ builder.Services.AddSingleton<RegisterUserHandler>();
 builder.Services.AddSingleton<LoginHandler>();
 builder.Services.AddSingleton<PostJobHandler>();
 builder.Services.AddSingleton<PlaceBidHandler>();
+builder.Services.AddSingleton<AcceptBidHandler>();
 builder.Services.AddJwtAuthentication(jwtOptions);
 builder.Services.AddAuthRateLimit(
     builder.Configuration.GetValue("RateLimits:AuthRequestsPerMinute", 10)

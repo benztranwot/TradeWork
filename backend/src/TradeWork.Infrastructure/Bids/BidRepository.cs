@@ -18,7 +18,10 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
     {
         const string sql = """
             INSERT INTO bids (id, job_id, pro_id, amount, estimated_days, message, status)
-            VALUES (@Id, @JobId, @ProId, @Amount, @EstimatedDays, @Message, @Status)
+            SELECT @Id, j.id, @ProId, @Amount, @EstimatedDays, @Message, @Status
+            FROM jobs j
+            WHERE j.id = @JobId AND j.status = 'Open'
+            FOR SHARE
             ON CONFLICT (job_id, pro_id) DO NOTHING
             """;
 
@@ -64,6 +67,20 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
         return bids.AsList();
     }
 
+    public async Task<BidDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
+    {
+        const string sql = $"""
+            {SelectBids}
+            WHERE b.id = @Id
+            """;
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<BidDetails>(
+            new CommandDefinition(sql, new { Id = id }, cancellationToken: cancellationToken)
+        );
+    }
+
     public async Task<BidDetails?> FindByJobAndProAsync(
         Guid jobId,
         Guid proId,
@@ -84,5 +101,52 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
                 cancellationToken: cancellationToken
             )
         );
+    }
+
+    public async Task AcceptIfJobOpenAsync(
+        Guid jobId,
+        Guid bidId,
+        CancellationToken cancellationToken
+    )
+    {
+        const string awardJob = """
+            UPDATE jobs
+            SET status = 'Awarded'
+            WHERE id = @JobId AND status = 'Open'
+            """;
+
+        const string decideBids = """
+            UPDATE bids
+            SET status = CASE WHEN id = @BidId THEN 'Accepted' ELSE 'Declined' END
+            WHERE job_id = @JobId
+            """;
+
+        var parameters = new { JobId = jobId, BidId = bidId };
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        var awarded = await connection.ExecuteAsync(
+            new CommandDefinition(
+                awardJob,
+                parameters,
+                transaction,
+                cancellationToken: cancellationToken
+            )
+        );
+        if (awarded == 0)
+        {
+            return;
+        }
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                decideBids,
+                parameters,
+                transaction,
+                cancellationToken: cancellationToken
+            )
+        );
+        await transaction.CommitAsync(cancellationToken);
     }
 }
