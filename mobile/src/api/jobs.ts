@@ -75,17 +75,18 @@ export async function getTrades(signal?: AbortSignal): Promise<Trade[]> {
 export async function postJob(
   accessToken: string,
   input: PostJobInput,
-  idempotencyKey: string,
+  getIdempotencyKey: (requestBody: unknown) => string,
 ): Promise<JobDetails> {
+  const requestBody = {
+    ...input,
+    budgetMin: Number(input.budgetMin),
+    budgetMax: Number(input.budgetMax),
+  };
   const body = await apiRequest("/api/v1/jobs", {
     method: "POST",
     accessToken,
-    idempotencyKey,
-    body: {
-      ...input,
-      budgetMin: Number(input.budgetMin),
-      budgetMax: Number(input.budgetMax),
-    },
+    idempotencyKey: getIdempotencyKey(requestBody),
+    body: requestBody,
   });
   return jobDetailsSchema.parse(body);
 }

@@ -2,20 +2,20 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { acceptBid } from "@/api/bids";
+import { acceptBid, type Bid } from "@/api/bids";
 import { describeError } from "@/api/client";
 import type { JobDetails } from "@/api/jobs";
 import { queryClient } from "@/api/queryClient";
 import { useAccessToken } from "@/auth/AuthContext";
 import { formatDollars } from "@/jobs/format";
-import { jobsKey } from "@/jobs/queries";
+import { jobKey, jobsKey } from "@/jobs/queries";
 import { Button } from "@/ui/Button";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
 import { colors } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
-import { useBids } from "./queries";
+import { bidsKey, useBids } from "./queries";
 
 export function JobBids({ job }: { job: JobDetails }) {
   const accessToken = useAccessToken();
@@ -23,7 +23,9 @@ export function JobBids({ job }: { job: JobDetails }) {
   const [confirmingId, setConfirmingId] = useState<string>();
   const accept = useMutation({
     mutationFn: (bidId: string) => acceptBid(accessToken, job.id, bidId),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: jobsKey }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: jobsKey });
+    },
   });
 
   if (bids.isPending) {
@@ -38,6 +40,23 @@ export function JobBids({ job }: { job: JobDetails }) {
   const choose = (bidId: string | undefined) => {
     accept.reset();
     setConfirmingId(bidId);
+  };
+
+  const confirm = (bidId: string) => {
+    accept.mutate(bidId, {
+      onSuccess: () => {
+        queryClient.setQueryData<Bid[]>(bidsKey(job.id), (current) =>
+          current?.map((bid) => ({
+            ...bid,
+            status: bid.id === bidId ? "Accepted" : "Declined",
+          })),
+        );
+        queryClient.setQueryData<JobDetails>(
+          jobKey(job.id),
+          (current) => current && { ...current, status: "Awarded" },
+        );
+      },
+    });
   };
 
   return (
@@ -76,7 +95,7 @@ export function JobBids({ job }: { job: JobDetails }) {
               <Button
                 disabled={accept.isPending}
                 label={accept.isPending ? "Please wait…" : "Yes, accept"}
-                onPress={() => accept.mutate(bid.id)}
+                onPress={() => confirm(bid.id)}
               />
               <Button
                 disabled={accept.isPending}

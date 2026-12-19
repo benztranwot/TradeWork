@@ -5,6 +5,10 @@ import { useAccessToken } from "@/auth/AuthContext";
 
 export const jobsKey = ["jobs"];
 
+export function jobKey(id: string) {
+  return [...jobsKey, "details", id];
+}
+
 export function useTrades() {
   return useQuery({
     queryKey: ["trades"],
@@ -43,7 +47,7 @@ export function useJob(id: string) {
   const accessToken = useAccessToken();
 
   return useQuery({
-    queryKey: [...jobsKey, "details", id],
+    queryKey: jobKey(id),
     queryFn: ({ signal }) => getJob(accessToken, id, signal),
     enabled: accessToken !== "",
   });

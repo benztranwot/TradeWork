@@ -32,7 +32,7 @@ export default function PostJobScreen() {
 
   const { mutateAsync } = useMutation({
     mutationFn: (input: PostJobInput) =>
-      postJob(accessToken, input, getIdempotencyKey(input)),
+      postJob(accessToken, input, getIdempotencyKey),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: jobsKey });
     },

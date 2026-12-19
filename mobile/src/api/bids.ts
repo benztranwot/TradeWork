@@ -50,17 +50,18 @@ export async function placeBid(
   accessToken: string,
   jobId: string,
   input: PlaceBidInput,
-  idempotencyKey: string,
+  getIdempotencyKey: (requestBody: unknown) => string,
 ): Promise<Bid> {
+  const requestBody = {
+    ...input,
+    amount: Number(input.amount),
+    estimatedDays: Number(input.estimatedDays),
+  };
   const body = await apiRequest(bidsPath(jobId), {
     method: "POST",
     accessToken,
-    idempotencyKey,
-    body: {
-      ...input,
-      amount: Number(input.amount),
-      estimatedDays: Number(input.estimatedDays),
-    },
+    idempotencyKey: getIdempotencyKey(requestBody),
+    body: requestBody,
   });
   return bidSchema.parse(body);
 }

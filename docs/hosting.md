@@ -27,7 +27,8 @@ Migrations run from `ghcr.io/benztranwot/tradework-migrator` over Neon's direct 
 ## Demo data
 
 If the `DEMO_PASSWORD` secret of the `production` environment is set, each deployment adds sample jobs and bids and
-gives these accounts that password. Without it, the demo data is skipped.
+gives these accounts that password, which must have 12 to 128 characters. Without the secret, or if someone else has
+already registered one of these emails, the demo data is skipped and the deployment continues.
 
 | Email                     | Role   |
 | ------------------------- | ------ |

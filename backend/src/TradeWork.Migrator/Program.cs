@@ -26,8 +26,16 @@ Console.WriteLine("Database is up to date.");
 
 if (configuration["DemoPassword"] is { Length: > 0 } demoPassword)
 {
-    await DemoData.SeedAsync(connectionString, demoPassword);
-    Console.WriteLine("Demo data is ready.");
+    Console.WriteLine(
+        await DemoData.SeedAsync(connectionString, demoPassword) switch
+        {
+            DemoDataResult.InvalidPassword =>
+                "Demo data skipped: DemoPassword must have 12 to 128 characters.",
+            DemoDataResult.EmailTaken =>
+                "Demo data skipped: another account already uses a demo email.",
+            _ => "Demo data is ready.",
+        }
+    );
 }
 
 return 0;

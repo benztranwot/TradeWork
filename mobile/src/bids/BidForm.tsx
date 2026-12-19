@@ -25,10 +25,7 @@ export function BidForm({ jobId }: { jobId: string }) {
 
   const { mutateAsync } = useMutation({
     mutationFn: (input: PlaceBidInput) =>
-      placeBid(accessToken, jobId, input, getIdempotencyKey(input)),
-    onSuccess: (bid) => {
-      queryClient.setQueryData(bidsKey(jobId), [bid]);
-    },
+      placeBid(accessToken, jobId, input, getIdempotencyKey),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         void queryClient.invalidateQueries({ queryKey: bidsKey(jobId) });
@@ -39,7 +36,11 @@ export function BidForm({ jobId }: { jobId: string }) {
   const submit = useSubmitOnce(
     handleSubmit(async (input) => {
       try {
-        await mutateAsync(input);
+        await mutateAsync(input, {
+          onSuccess: (bid) => {
+            queryClient.setQueryData(bidsKey(jobId), [bid]);
+          },
+        });
       } catch (error) {
         setError("root", { message: describeError(error) });
       }

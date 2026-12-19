@@ -50,14 +50,17 @@ internal static class IdempotentInsert
 
             await connection.ExecuteAsync(Command(DeleteExpiredKeys, keyValues));
 
-            if (await connection.ExecuteAsync(Command(ClaimKey, keyValues)) == 0)
+            while (await connection.ExecuteAsync(Command(ClaimKey, keyValues)) == 0)
             {
-                var earlier = await connection.QuerySingleAsync<EarlierRequest>(
+                var earlier = await connection.QuerySingleOrDefaultAsync<EarlierRequest>(
                     Command(FindKey, keyValues)
                 );
-                return earlier.RequestHash == key.RequestHash
-                    ? new AddResult(AddOutcome.Replayed, earlier.ResourceId)
-                    : new AddResult(AddOutcome.KeyReused);
+                if (earlier is not null)
+                {
+                    return earlier.RequestHash == key.RequestHash
+                        ? new AddResult(AddOutcome.Replayed, earlier.ResourceId)
+                        : new AddResult(AddOutcome.KeyReused);
+                }
             }
         }
 

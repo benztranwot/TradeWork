@@ -4,8 +4,8 @@ import { useCallback, useRef } from "react";
 export function useIdempotencyKey() {
   const lastRequest = useRef({ body: "", key: "" });
 
-  return useCallback((input: unknown) => {
-    const body = JSON.stringify(input);
+  return useCallback((requestBody: unknown) => {
+    const body = JSON.stringify(requestBody);
     if (lastRequest.current.body !== body) {
       lastRequest.current = { body, key: uuid.v4() };
     }
