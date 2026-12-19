@@ -42,6 +42,14 @@ dotnet run --project backend/src/TradeWork.Api
 
 The API listens on `http://localhost:5080` (`/health/live`, `/health/ready`).
 
+To add sample jobs, bids and the [demo accounts](docs/hosting.md#demo-data), choose a password for them and run the
+Migrator again:
+
+```
+dotnet user-secrets set "DemoPassword" "<demo-password>" --project backend/src/TradeWork.Migrator
+dotnet run --project backend/src/TradeWork.Migrator
+```
+
 ### Mobile and web
 
 ```

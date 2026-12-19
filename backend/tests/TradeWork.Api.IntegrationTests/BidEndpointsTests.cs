@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Npgsql;
 
 namespace TradeWork.Api.IntegrationTests;
 
@@ -81,8 +82,9 @@ public class BidEndpointsTests(ApiFactory factory)
     {
         var client = await factory.CreateSignedInClientAsync("Client");
         var pro = await factory.CreateSignedInClientAsync("Pro");
+        var winner = await factory.CreateSignedInClientAsync("Pro");
         var awardedJobId = await PostJobAsync(client);
-        await AwardAsync(awardedJobId);
+        await AcceptAsync(client, awardedJobId, await AddBidAsync(winner, awardedJobId));
 
         var awarded = await PlaceBidAsync(pro, awardedJobId);
         var missing = await PlaceBidAsync(pro, Guid.NewGuid());
@@ -117,6 +119,131 @@ public class BidEndpointsTests(ApiFactory factory)
         var response = await otherClient.GetAsync($"/api/v1/jobs/{jobId}/bids");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Accept_AwardsJobAndDeclinesOtherBids()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var winner = await factory.CreateSignedInClientAsync("Pro");
+        var loser = await factory.CreateSignedInClientAsync("Pro");
+        var outsider = await factory.CreateSignedInClientAsync("Pro");
+        var jobId = await PostJobAsync(client);
+        var otherJobId = await PostJobAsync(client);
+        var winningBidId = await AddBidAsync(winner, jobId);
+        await AddBidAsync(loser, jobId);
+        await AddBidAsync(loser, otherJobId);
+
+        var response = await AcceptAsync(client, jobId, winningBidId);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var job = await client.GetFromJsonAsync<JsonElement>($"/api/v1/jobs/{jobId}");
+        Assert.Equal("Awarded", job.GetProperty("status").GetString());
+        Assert.Equal(["Accepted"], Statuses(await ListBidsAsync(winner, jobId)));
+        Assert.Equal(["Declined"], Statuses(await ListBidsAsync(loser, jobId)));
+        Assert.Equal(["Pending"], Statuses(await ListBidsAsync(loser, otherJobId)));
+
+        var url = $"/api/v1/jobs/{jobId}";
+        Assert.Equal(HttpStatusCode.OK, (await loser.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await outsider.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Accept_PicksOneWinnerWhenRequestsRace()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var jobId = await PostJobAsync(client);
+        var bidIds = new List<Guid>();
+        for (var number = 1; number <= 5; number++)
+        {
+            var pro = await factory.CreateSignedInClientAsync("Pro");
+            bidIds.Add(await AddBidAsync(pro, jobId));
+        }
+
+        var responses = await Task.WhenAll(
+            bidIds.Select(bidId => AcceptAsync(client, jobId, bidId))
+        );
+
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.OK);
+        Assert.Equal(
+            4,
+            responses.Count(response => response.StatusCode == HttpStatusCode.Conflict)
+        );
+        var statuses = Statuses(await ListBidsAsync(client, jobId)).ToList();
+        Assert.Single(statuses, status => status == "Accepted");
+        Assert.Equal(4, statuses.Count(status => status == "Declined"));
+    }
+
+    [Fact]
+    public async Task Accept_CanBeRepeatedForTheSameBid()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        var jobId = await PostJobAsync(client);
+        var bidId = await AddBidAsync(pro, jobId);
+
+        var first = await AcceptAsync(client, jobId, bidId);
+        var second = await AcceptAsync(client, jobId, bidId);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Accept_IsOnlyForTheJobOwner()
+    {
+        var owner = await factory.CreateSignedInClientAsync("Client");
+        var otherClient = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        var jobId = await PostJobAsync(owner);
+        var otherJobId = await PostJobAsync(owner);
+        var bidId = await AddBidAsync(pro, jobId);
+
+        var byPro = await AcceptAsync(pro, jobId, bidId);
+        var byOtherClient = await AcceptAsync(otherClient, jobId, bidId);
+        var onOtherJob = await AcceptAsync(owner, otherJobId, bidId);
+
+        Assert.Equal(HttpStatusCode.Forbidden, byPro.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, byOtherClient.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, onOtherJob.StatusCode);
+        Assert.Equal(["Pending"], Statuses(await ListBidsAsync(owner, jobId)));
+    }
+
+    [Fact]
+    public async Task Place_IsRejectedWhenJobIsAwardedMeanwhile()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        var jobId = await PostJobAsync(client);
+
+        await using var dataSource = NpgsqlDataSource.Create(factory.ConnectionString);
+        await using var connection = await dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await using var award = new NpgsqlCommand(
+            "UPDATE jobs SET status = 'Awarded' WHERE id = $1",
+            connection,
+            transaction
+        );
+        award.Parameters.Add(new() { Value = jobId });
+        await award.ExecuteNonQueryAsync();
+
+        var placing = PlaceBidAsync(pro, jobId);
+        await WaitUntilBlockedAsync(dataSource, placing);
+        await transaction.CommitAsync();
+
+        Assert.Equal(HttpStatusCode.Conflict, (await placing).StatusCode);
+        Assert.Empty(await ListBidsAsync(client, jobId));
+    }
+
+    private static async Task WaitUntilBlockedAsync(NpgsqlDataSource dataSource, Task request)
+    {
+        await using var blocked = dataSource.CreateCommand(
+            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock')"
+        );
+        while (!request.IsCompleted && !(bool)(await blocked.ExecuteScalarAsync())!)
+        {
+            await Task.Delay(20);
+        }
     }
 
     private static async Task<Guid> PostJobAsync(HttpClient client)
@@ -156,19 +283,27 @@ public class BidEndpointsTests(ApiFactory factory)
             }
         );
 
+    private static async Task<Guid> AddBidAsync(HttpClient pro, Guid jobId)
+    {
+        var response = await PlaceBidAsync(pro, jobId);
+        response.EnsureSuccessStatusCode();
+
+        var bid = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return bid.GetProperty("id").GetGuid();
+    }
+
+    private static Task<HttpResponseMessage> AcceptAsync(
+        HttpClient client,
+        Guid jobId,
+        Guid bidId
+    ) => client.PostAsync($"/api/v1/jobs/{jobId}/bids/{bidId}/accept", null);
+
     private static async Task<List<JsonElement>> ListBidsAsync(HttpClient client, Guid jobId) =>
         (await client.GetFromJsonAsync<List<JsonElement>>($"/api/v1/jobs/{jobId}/bids"))!;
 
     private static IEnumerable<int> Amounts(List<JsonElement> bids) =>
         bids.Select(bid => bid.GetProperty("amount").GetInt32());
 
-    private async Task AwardAsync(Guid jobId)
-    {
-        await using var dataSource = Npgsql.NpgsqlDataSource.Create(factory.ConnectionString);
-        await using var command = dataSource.CreateCommand(
-            "UPDATE jobs SET status = 'Awarded' WHERE id = $1"
-        );
-        command.Parameters.Add(new() { Value = jobId });
-        await command.ExecuteNonQueryAsync();
-    }
+    private static IEnumerable<string?> Statuses(List<JsonElement> bids) =>
+        bids.Select(bid => bid.GetProperty("status").GetString());
 }

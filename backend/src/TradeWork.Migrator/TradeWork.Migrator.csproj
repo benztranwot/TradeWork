@@ -16,6 +16,11 @@
 
   <ItemGroup>
     <None Include="..\..\db\migrations\*.sql" LinkBase="Migrations" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\db\demo\*.sql" LinkBase="Demo" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TradeWork.Infrastructure\TradeWork.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -24,6 +24,21 @@
 
 Migrations run from `ghcr.io/benztranwot/tradework-migrator` over Neon's direct connection.
 
+## Demo data
+
+If the `DEMO_PASSWORD` secret of the `production` environment is set, each deployment adds sample jobs and bids and
+gives these accounts that password, which must have 12 to 128 characters. Without the secret, or if someone else has
+already registered one of these emails, the demo data is skipped and the deployment continues.
+
+| Email                     | Role   |
+| ------------------------- | ------ |
+| `demo.client@example.com` | Client |
+| `demo.pro@example.com`    | Pro    |
+| `demo.pro2@example.com`   | Pro    |
+| `demo.pro3@example.com`   | Pro    |
+
+Deploying again updates the password but never resets jobs or bids that visitors have changed.
+
 ## Releases
 
 - Migrations must work with both the previous and the new API version.

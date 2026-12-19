@@ -1,6 +1,6 @@
+using TradeWork.Application.Idempotency;
 using TradeWork.Application.Jobs;
 using TradeWork.Domain.Bids;
-using TradeWork.Domain.Jobs;
 
 namespace TradeWork.Application.Bids;
 
@@ -12,18 +12,13 @@ public sealed class PlaceBidHandler(IJobRepository jobs, IBidRepository bids)
         int amount,
         int estimatedDays,
         string message,
+        IdempotencyKey? key,
         CancellationToken cancellationToken
     )
     {
-        var job = await jobs.FindByIdAsync(jobId, cancellationToken);
-        if (job is null)
+        if (await jobs.FindByIdAsync(jobId, cancellationToken) is null)
         {
             return new PlaceBidResult(PlaceBidOutcome.JobNotFound);
-        }
-
-        if (job.Status != JobStatus.Open)
-        {
-            return new PlaceBidResult(PlaceBidOutcome.JobNotOpen);
         }
 
         var bid = new Bid(
@@ -36,14 +31,20 @@ public sealed class PlaceBidHandler(IJobRepository jobs, IBidRepository bids)
             BidStatus.Pending
         );
 
-        if (!await bids.TryAddAsync(bid, cancellationToken))
+        var result = await bids.TryAddAsync(bid, key, cancellationToken);
+        if (result.Outcome == AddOutcome.KeyReused)
         {
-            return new PlaceBidResult(PlaceBidOutcome.AlreadyBid);
+            return new PlaceBidResult(PlaceBidOutcome.KeyReused);
         }
 
-        return new PlaceBidResult(
-            PlaceBidOutcome.Placed,
-            await bids.FindByJobAndProAsync(jobId, proId, cancellationToken)
-        );
+        var saved = await bids.FindByJobAndProAsync(jobId, proId, cancellationToken);
+        if (saved is null)
+        {
+            return new PlaceBidResult(PlaceBidOutcome.JobNotOpen);
+        }
+
+        return result.Outcome == AddOutcome.Rejected
+            ? new PlaceBidResult(PlaceBidOutcome.AlreadyBid)
+            : new PlaceBidResult(PlaceBidOutcome.Placed, saved);
     }
 }

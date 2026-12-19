@@ -7,6 +7,7 @@ import { StyleSheet } from "react-native";
 import { describeError } from "@/api/client";
 import { postJob, postJobSchema, type PostJobInput } from "@/api/jobs";
 import { queryClient } from "@/api/queryClient";
+import { useIdempotencyKey } from "@/api/useIdempotencyKey";
 import { useAccessToken } from "@/auth/AuthContext";
 import { jobsKey } from "@/jobs/queries";
 import { TradePicker } from "@/jobs/TradePicker";
@@ -17,6 +18,7 @@ import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 export default function PostJobScreen() {
   const accessToken = useAccessToken();
+  const getIdempotencyKey = useIdempotencyKey();
   const { control, formState, handleSubmit, setError } = useForm<PostJobInput>({
     resolver: zodResolver(postJobSchema),
     defaultValues: {
@@ -29,7 +31,8 @@ export default function PostJobScreen() {
   });
 
   const { mutateAsync } = useMutation({
-    mutationFn: (input: PostJobInput) => postJob(accessToken, input),
+    mutationFn: (input: PostJobInput) =>
+      postJob(accessToken, input, getIdempotencyKey),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: jobsKey });
     },

@@ -27,7 +27,7 @@ const jobPageSchema = z.object({
   nextPage: z.number().nullable(),
 });
 
-const budgetSchema = z
+export const dollarsSchema = z
   .string()
   .trim()
   .regex(/^[0-9]+$/, "Enter whole dollars, like 250.")
@@ -49,8 +49,8 @@ export const postJobSchema = z
       .trim()
       .min(1, "Describe the work.")
       .max(4000, "Use 4,000 characters or fewer."),
-    budgetMin: budgetSchema,
-    budgetMax: budgetSchema,
+    budgetMin: dollarsSchema,
+    budgetMax: dollarsSchema,
     zip: z
       .string()
       .trim()
@@ -75,15 +75,18 @@ export async function getTrades(signal?: AbortSignal): Promise<Trade[]> {
 export async function postJob(
   accessToken: string,
   input: PostJobInput,
+  getIdempotencyKey: (requestBody: unknown) => string,
 ): Promise<JobDetails> {
+  const requestBody = {
+    ...input,
+    budgetMin: Number(input.budgetMin),
+    budgetMax: Number(input.budgetMax),
+  };
   const body = await apiRequest("/api/v1/jobs", {
     method: "POST",
     accessToken,
-    body: {
-      ...input,
-      budgetMin: Number(input.budgetMin),
-      budgetMax: Number(input.budgetMax),
-    },
+    idempotencyKey: getIdempotencyKey(requestBody),
+    body: requestBody,
   });
   return jobDetailsSchema.parse(body);
 }

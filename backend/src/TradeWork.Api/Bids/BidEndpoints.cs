@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
+using TradeWork.Api.Idempotency;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
 using TradeWork.Domain.Users;
@@ -14,22 +16,27 @@ public static class BidEndpoints
 
         group.MapPost("/", PlaceAsync).RequireAuthorization(AuthPolicies.Pro);
         group.MapGet("/", ListAsync);
+        group
+            .MapPost("/{bidId:guid}/accept", AcceptAsync)
+            .RequireAuthorization(AuthPolicies.Client);
     }
 
     private static async Task<IResult> PlaceAsync(
         Guid jobId,
         PlaceBidRequest request,
-        ClaimsPrincipal principal,
+        [FromHeader(Name = IdempotencyKeyFactory.HeaderName)] Guid? idempotencyKey,
+        HttpContext context,
         PlaceBidHandler handler,
         CancellationToken cancellationToken
     )
     {
         var result = await handler.HandleAsync(
             jobId,
-            principal.GetUserId(),
+            context.User.GetUserId(),
             request.Amount,
             request.EstimatedDays,
             request.Message,
+            IdempotencyKeyFactory.Create(context, idempotencyKey, request),
             cancellationToken
         );
 
@@ -42,6 +49,7 @@ public static class BidEndpoints
             PlaceBidOutcome.JobNotFound => Results.NotFound(),
             PlaceBidOutcome.JobNotOpen => Conflict("This job is no longer open for bids."),
             PlaceBidOutcome.AlreadyBid => Conflict("You've already placed a bid on this job."),
+            PlaceBidOutcome.KeyReused => IdempotencyKeyFactory.KeyReused(),
             _ => throw new InvalidOperationException($"Unexpected outcome {result.Outcome}."),
         };
     }
@@ -70,6 +78,32 @@ public static class BidEndpoints
         return job.ClientId == userId
             ? Results.Ok(await bids.ListByJobAsync(jobId, cancellationToken))
             : Results.NotFound();
+    }
+
+    private static async Task<IResult> AcceptAsync(
+        Guid jobId,
+        Guid bidId,
+        ClaimsPrincipal principal,
+        AcceptBidHandler handler,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await handler.HandleAsync(
+            jobId,
+            bidId,
+            principal.GetUserId(),
+            cancellationToken
+        );
+
+        return result.Outcome switch
+        {
+            AcceptBidOutcome.Accepted => Results.Ok(result.Bid),
+            AcceptBidOutcome.NotFound => Results.NotFound(),
+            AcceptBidOutcome.JobAlreadyAwarded => Conflict(
+                "You've already accepted another bid for this job."
+            ),
+            _ => throw new InvalidOperationException($"Unexpected outcome {result.Outcome}."),
+        };
     }
 
     private static IResult Conflict(string title) =>

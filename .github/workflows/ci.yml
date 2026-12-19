@@ -126,7 +126,8 @@ jobs:
       - name: Apply database migrations
         env:
           ConnectionStrings__Postgres: ${{ secrets.PRODUCTION_DATABASE }}
-        run: docker run --rm --env ConnectionStrings__Postgres "ghcr.io/benztranwot/tradework-migrator:$GITHUB_SHA"
+          DemoPassword: ${{ secrets.DEMO_PASSWORD }}
+        run: docker run --rm --env ConnectionStrings__Postgres --env DemoPassword "ghcr.io/benztranwot/tradework-migrator:$GITHUB_SHA"
 
       - name: Deploy the new image
         env:

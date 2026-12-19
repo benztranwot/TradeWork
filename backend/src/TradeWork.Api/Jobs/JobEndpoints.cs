@@ -1,7 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
+using TradeWork.Api.Idempotency;
+using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
+using TradeWork.Domain.Jobs;
 using TradeWork.Domain.Users;
 
 namespace TradeWork.Api.Jobs;
@@ -22,31 +26,34 @@ public static class JobEndpoints
 
     private static async Task<IResult> PostAsync(
         PostJobRequest request,
-        ClaimsPrincipal principal,
+        [FromHeader(Name = IdempotencyKeyFactory.HeaderName)] Guid? idempotencyKey,
+        HttpContext context,
         PostJobHandler handler,
         CancellationToken cancellationToken
     )
     {
-        var job = await handler.HandleAsync(
-            principal.GetUserId(),
+        var result = await handler.HandleAsync(
+            context.User.GetUserId(),
             request.TradeId,
             request.Title,
             request.Description,
             request.BudgetMin,
             request.BudgetMax,
             request.Zip,
+            IdempotencyKeyFactory.Create(context, idempotencyKey, request),
             cancellationToken
         );
 
-        if (job is null)
+        return result.Outcome switch
         {
-            return Results.Problem(
+            PostJobOutcome.Posted => Results.Created($"/api/v1/jobs/{result.Job!.Id}", result.Job),
+            PostJobOutcome.UnknownTrade => Results.Problem(
                 title: "This trade doesn't exist.",
                 statusCode: StatusCodes.Status400BadRequest
-            );
-        }
-
-        return Results.Created($"/api/v1/jobs/{job.Id}", job);
+            ),
+            PostJobOutcome.KeyReused => IdempotencyKeyFactory.KeyReused(),
+            _ => throw new InvalidOperationException($"Unexpected outcome {result.Outcome}."),
+        };
     }
 
     private static Task<JobPage> ListMineAsync(
@@ -67,13 +74,30 @@ public static class JobEndpoints
         Guid id,
         ClaimsPrincipal principal,
         IJobRepository jobs,
+        IBidRepository bids,
         CancellationToken cancellationToken
     )
     {
         var job = await jobs.FindByIdAsync(id, cancellationToken);
-        return job is not null && CanView(principal, job) ? Results.Ok(job) : Results.NotFound();
+        return job is not null && await CanViewAsync(principal, job, bids, cancellationToken)
+            ? Results.Ok(job)
+            : Results.NotFound();
     }
 
-    private static bool CanView(ClaimsPrincipal principal, JobDetails job) =>
-        principal.IsInRole(nameof(UserRole.Pro)) || job.ClientId == principal.GetUserId();
+    private static async Task<bool> CanViewAsync(
+        ClaimsPrincipal principal,
+        JobDetails job,
+        IBidRepository bids,
+        CancellationToken cancellationToken
+    )
+    {
+        var userId = principal.GetUserId();
+        if (!principal.IsInRole(nameof(UserRole.Pro)))
+        {
+            return job.ClientId == userId;
+        }
+
+        return job.Status == JobStatus.Open
+            || await bids.FindByJobAndProAsync(job.Id, userId, cancellationToken) is not null;
+    }
 }

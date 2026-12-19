@@ -1,6 +1,6 @@
 import type { JobSummary } from "@/api/jobs";
 
-function formatDollars(amount: number) {
+export function formatDollars(amount: number) {
   return `$${amount.toLocaleString("en-US")}`;
 }
 
@@ -11,6 +11,10 @@ export function formatBudget({
   return budgetMin === budgetMax
     ? formatDollars(budgetMin)
     : `${formatDollars(budgetMin)}–${formatDollars(budgetMax)}`;
+}
+
+export function formatDays(days: number) {
+  return days === 1 ? "1 day" : `${days} days`;
 }
 
 export function formatDate(timestamp: string) {

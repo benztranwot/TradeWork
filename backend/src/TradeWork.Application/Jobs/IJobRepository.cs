@@ -1,10 +1,11 @@
+using TradeWork.Application.Idempotency;
 using TradeWork.Domain.Jobs;
 
 namespace TradeWork.Application.Jobs;
 
 public interface IJobRepository
 {
-    Task<bool> TryAddAsync(Job job, CancellationToken cancellationToken);
+    Task<AddResult> TryAddAsync(Job job, IdempotencyKey? key, CancellationToken cancellationToken);
 
     Task<JobDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
 

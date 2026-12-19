@@ -1,7 +1,9 @@
 using Dapper;
 using Npgsql;
+using TradeWork.Application.Idempotency;
 using TradeWork.Application.Jobs;
 using TradeWork.Domain.Jobs;
+using TradeWork.Infrastructure.Idempotency;
 
 namespace TradeWork.Infrastructure.Jobs;
 
@@ -14,7 +16,11 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
         j.budget_max AS BudgetMax, j.zip, j.status, j.created_at AS CreatedAt
         """;
 
-    public async Task<bool> TryAddAsync(Job job, CancellationToken cancellationToken)
+    public Task<AddResult> TryAddAsync(
+        Job job,
+        IdempotencyKey? key,
+        CancellationToken cancellationToken
+    )
     {
         const string sql = """
             INSERT INTO jobs
@@ -24,28 +30,24 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
             WHERE t.id = @TradeId
             """;
 
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-
-        var rows = await connection.ExecuteAsync(
-            new CommandDefinition(
-                sql,
-                new
-                {
-                    job.Id,
-                    job.ClientId,
-                    job.TradeId,
-                    job.Title,
-                    job.Description,
-                    job.BudgetMin,
-                    job.BudgetMax,
-                    job.Zip,
-                    Status = job.Status.ToString(),
-                },
-                cancellationToken: cancellationToken
-            )
+        return dataSource.InsertOnceAsync(
+            sql,
+            new
+            {
+                job.Id,
+                job.ClientId,
+                job.TradeId,
+                job.Title,
+                job.Description,
+                job.BudgetMin,
+                job.BudgetMax,
+                job.Zip,
+                Status = job.Status.ToString(),
+            },
+            job.Id,
+            key,
+            cancellationToken
         );
-
-        return rows == 1;
     }
 
     public async Task<JobDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken)

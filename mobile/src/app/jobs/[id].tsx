@@ -1,6 +1,9 @@
 import { Link, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
+import { useAuth } from "@/auth/AuthContext";
+import { JobBids } from "@/bids/JobBids";
+import { MyBid } from "@/bids/MyBid";
 import { formatBudget, formatDate } from "@/jobs/format";
 import { useJob } from "@/jobs/queries";
 import { Loading } from "@/ui/Loading";
@@ -9,10 +12,16 @@ import { colors } from "@/ui/theme";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
   const job = useJob(id);
 
   return (
-    <ScrollView contentContainerStyle={styles.content} style={styles.screen}>
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      style={styles.screen}
+    >
       {job.isPending ? <Loading /> : null}
       {job.isError ? (
         <LoadError error={job.error} onRetry={() => void job.refetch()} />
@@ -29,6 +38,11 @@ export default function JobScreen() {
             {job.data.status} · Posted {formatDate(job.data.createdAt)}
           </Text>
           <Text style={styles.description}>{job.data.description}</Text>
+          {session?.user.role === "Client" ? (
+            <JobBids job={job.data} />
+          ) : (
+            <MyBid job={job.data} />
+          )}
         </>
       ) : null}
       <Link dismissTo href="/" style={styles.link}>
