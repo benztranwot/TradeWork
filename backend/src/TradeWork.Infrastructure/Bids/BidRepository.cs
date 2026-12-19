@@ -1,7 +1,9 @@
 using Dapper;
 using Npgsql;
 using TradeWork.Application.Bids;
+using TradeWork.Application.Idempotency;
 using TradeWork.Domain.Bids;
+using TradeWork.Infrastructure.Idempotency;
 
 namespace TradeWork.Infrastructure.Bids;
 
@@ -14,7 +16,11 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
         JOIN users u ON u.id = b.pro_id
         """;
 
-    public async Task<bool> TryAddAsync(Bid bid, CancellationToken cancellationToken)
+    public Task<AddResult> TryAddAsync(
+        Bid bid,
+        IdempotencyKey? key,
+        CancellationToken cancellationToken
+    )
     {
         const string sql = """
             INSERT INTO bids (id, job_id, pro_id, amount, estimated_days, message, status)
@@ -25,26 +31,22 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
             ON CONFLICT (job_id, pro_id) DO NOTHING
             """;
 
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-
-        var rows = await connection.ExecuteAsync(
-            new CommandDefinition(
-                sql,
-                new
-                {
-                    bid.Id,
-                    bid.JobId,
-                    bid.ProId,
-                    bid.Amount,
-                    bid.EstimatedDays,
-                    bid.Message,
-                    Status = bid.Status.ToString(),
-                },
-                cancellationToken: cancellationToken
-            )
+        return dataSource.InsertOnceAsync(
+            sql,
+            new
+            {
+                bid.Id,
+                bid.JobId,
+                bid.ProId,
+                bid.Amount,
+                bid.EstimatedDays,
+                bid.Message,
+                Status = bid.Status.ToString(),
+            },
+            bid.Id,
+            key,
+            cancellationToken
         );
-
-        return rows == 1;
     }
 
     public async Task<IReadOnlyList<BidDetails>> ListByJobAsync(

@@ -75,10 +75,12 @@ export async function getTrades(signal?: AbortSignal): Promise<Trade[]> {
 export async function postJob(
   accessToken: string,
   input: PostJobInput,
+  idempotencyKey: string,
 ): Promise<JobDetails> {
   const body = await apiRequest("/api/v1/jobs", {
     method: "POST",
     accessToken,
+    idempotencyKey,
     body: {
       ...input,
       budgetMin: Number(input.budgetMin),

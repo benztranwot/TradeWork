@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
+using TradeWork.Api.Idempotency;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
 using TradeWork.Domain.Users;
@@ -22,17 +24,19 @@ public static class BidEndpoints
     private static async Task<IResult> PlaceAsync(
         Guid jobId,
         PlaceBidRequest request,
-        ClaimsPrincipal principal,
+        [FromHeader(Name = IdempotencyKeyFactory.HeaderName)] Guid? idempotencyKey,
+        HttpContext context,
         PlaceBidHandler handler,
         CancellationToken cancellationToken
     )
     {
         var result = await handler.HandleAsync(
             jobId,
-            principal.GetUserId(),
+            context.User.GetUserId(),
             request.Amount,
             request.EstimatedDays,
             request.Message,
+            IdempotencyKeyFactory.Create(context, idempotencyKey, request),
             cancellationToken
         );
 
@@ -45,6 +49,7 @@ public static class BidEndpoints
             PlaceBidOutcome.JobNotFound => Results.NotFound(),
             PlaceBidOutcome.JobNotOpen => Conflict("This job is no longer open for bids."),
             PlaceBidOutcome.AlreadyBid => Conflict("You've already placed a bid on this job."),
+            PlaceBidOutcome.KeyReused => IdempotencyKeyFactory.KeyReused(),
             _ => throw new InvalidOperationException($"Unexpected outcome {result.Outcome}."),
         };
     }

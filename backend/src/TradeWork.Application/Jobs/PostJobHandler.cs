@@ -1,10 +1,11 @@
+using TradeWork.Application.Idempotency;
 using TradeWork.Domain.Jobs;
 
 namespace TradeWork.Application.Jobs;
 
 public sealed class PostJobHandler(IJobRepository jobs)
 {
-    public async Task<JobDetails?> HandleAsync(
+    public async Task<PostJobResult> HandleAsync(
         Guid clientId,
         short tradeId,
         string title,
@@ -12,6 +13,7 @@ public sealed class PostJobHandler(IJobRepository jobs)
         int budgetMin,
         int budgetMax,
         string zip,
+        IdempotencyKey? key,
         CancellationToken cancellationToken
     )
     {
@@ -27,7 +29,15 @@ public sealed class PostJobHandler(IJobRepository jobs)
             JobStatus.Open
         );
 
-        var added = await jobs.TryAddAsync(job, cancellationToken);
-        return added ? await jobs.FindByIdAsync(job.Id, cancellationToken) : null;
+        var result = await jobs.TryAddAsync(job, key, cancellationToken);
+        return result.Outcome switch
+        {
+            AddOutcome.Rejected => new PostJobResult(PostJobOutcome.UnknownTrade),
+            AddOutcome.KeyReused => new PostJobResult(PostJobOutcome.KeyReused),
+            _ => new PostJobResult(
+                PostJobOutcome.Posted,
+                await jobs.FindByIdAsync(result.ResourceId, cancellationToken)
+            ),
+        };
     }
 }

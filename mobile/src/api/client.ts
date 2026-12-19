@@ -6,6 +6,7 @@ type ApiRequestOptions = {
   method?: "GET" | "POST";
   body?: unknown;
   accessToken?: string;
+  idempotencyKey?: string;
   signal?: AbortSignal;
 };
 
@@ -30,7 +31,13 @@ function readTitle(body: unknown) {
 
 export async function apiRequest(
   path: string,
-  { method = "GET", body, accessToken, signal }: ApiRequestOptions = {},
+  {
+    method = "GET",
+    body,
+    accessToken,
+    idempotencyKey,
+    signal,
+  }: ApiRequestOptions = {},
 ): Promise<unknown> {
   if (!apiBaseUrl) {
     throw new Error("EXPO_PUBLIC_API_URL is not set");
@@ -55,6 +62,9 @@ export async function apiRequest(
   }
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
+  }
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
   }
 
   try {

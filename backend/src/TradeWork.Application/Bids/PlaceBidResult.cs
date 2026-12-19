@@ -6,6 +6,7 @@ public enum PlaceBidOutcome
     JobNotFound,
     JobNotOpen,
     AlreadyBid,
+    KeyReused,
 }
 
 public sealed record PlaceBidResult(PlaceBidOutcome Outcome, BidDetails? Bid = null);
