@@ -1,30 +1,15 @@
-import type { PropsWithChildren, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
-import { Button } from "./Button";
+import { Form, type FormProps } from "./Form";
 import { colors } from "./theme";
-import { useIsSlow } from "./useIsSlow";
 
-type FormScreenProps = PropsWithChildren<{
+type FormScreenProps = FormProps & {
   title: string;
-  submitLabel: string;
-  isSubmitting: boolean;
-  error?: string;
   footer: ReactNode;
-  onSubmit: () => void;
-}>;
+};
 
-export function FormScreen({
-  title,
-  submitLabel,
-  isSubmitting,
-  error,
-  footer,
-  onSubmit,
-  children,
-}: FormScreenProps) {
-  const isSlow = useIsSlow(isSubmitting);
-
+export function FormScreen({ title, footer, ...formProps }: FormScreenProps) {
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
@@ -35,23 +20,8 @@ export function FormScreen({
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      {children}
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-      <Button
-        disabled={isSubmitting}
-        label={isSubmitting ? "Please wait…" : submitLabel}
-        onPress={onSubmit}
-      />
-      {isSlow ? (
-        <Text style={styles.muted}>
-          Waking up the server. This can take a minute…
-        </Text>
-      ) : null}
-      {isSubmitting ? null : footer}
+      <Form {...formProps} />
+      {formProps.isSubmitting ? null : footer}
     </ScrollView>
   );
 }
@@ -68,6 +38,4 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   title: { color: colors.text, fontSize: 28, fontWeight: "700" },
-  error: { color: colors.error, fontSize: 14 },
-  muted: { color: colors.muted, fontSize: 14, textAlign: "center" },
 });

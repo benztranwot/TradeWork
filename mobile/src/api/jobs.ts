@@ -27,7 +27,7 @@ const jobPageSchema = z.object({
   nextPage: z.number().nullable(),
 });
 
-const budgetSchema = z
+export const dollarsSchema = z
   .string()
   .trim()
   .regex(/^[0-9]+$/, "Enter whole dollars, like 250.")
@@ -49,8 +49,8 @@ export const postJobSchema = z
       .trim()
       .min(1, "Describe the work.")
       .max(4000, "Use 4,000 characters or fewer."),
-    budgetMin: budgetSchema,
-    budgetMax: budgetSchema,
+    budgetMin: dollarsSchema,
+    budgetMax: dollarsSchema,
     zip: z
       .string()
       .trim()

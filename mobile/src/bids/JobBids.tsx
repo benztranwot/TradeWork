@@ -1,0 +1,101 @@
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+import { acceptBid } from "@/api/bids";
+import { describeError } from "@/api/client";
+import type { JobDetails } from "@/api/jobs";
+import { queryClient } from "@/api/queryClient";
+import { useAccessToken } from "@/auth/AuthContext";
+import { formatDollars } from "@/jobs/format";
+import { jobsKey } from "@/jobs/queries";
+import { Button } from "@/ui/Button";
+import { Loading } from "@/ui/Loading";
+import { LoadError } from "@/ui/LoadError";
+import { colors } from "@/ui/theme";
+
+import { BidCard } from "./BidCard";
+import { useBids } from "./queries";
+
+export function JobBids({ job }: { job: JobDetails }) {
+  const accessToken = useAccessToken();
+  const bids = useBids(job.id);
+  const [confirmingId, setConfirmingId] = useState<string>();
+  const accept = useMutation({
+    mutationFn: (bidId: string) => acceptBid(accessToken, job.id, bidId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: jobsKey }),
+  });
+
+  if (bids.isPending) {
+    return <Loading />;
+  }
+  if (bids.isLoadingError) {
+    return (
+      <LoadError error={bids.error} onRetry={() => void bids.refetch()} />
+    );
+  }
+
+  const choose = (bidId: string | undefined) => {
+    accept.reset();
+    setConfirmingId(bidId);
+  };
+
+  return (
+    <>
+      <Text accessibilityRole="header" style={styles.title}>
+        Bids ({bids.data.length})
+      </Text>
+      {bids.data.length === 0 ? (
+        <Text style={styles.text}>No bids yet. Check back soon.</Text>
+      ) : null}
+      {bids.data.map((bid) => (
+        <BidCard
+          bid={bid}
+          key={bid.id}
+          status={bid.status}
+          title={bid.proName}
+        >
+          {job.status === "Open" && confirmingId !== bid.id ? (
+            <Button
+              disabled={accept.isPending}
+              label="Accept bid"
+              onPress={() => choose(bid.id)}
+            />
+          ) : null}
+          {job.status === "Open" && confirmingId === bid.id ? (
+            <View style={styles.confirmation}>
+              <Text style={styles.question}>
+                Accept {bid.proName}&apos;s bid for {formatDollars(bid.amount)}?
+                Other bids will be declined, and you can&apos;t undo this.
+              </Text>
+              {accept.isError ? (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  {describeError(accept.error)}
+                </Text>
+              ) : null}
+              <Button
+                disabled={accept.isPending}
+                label={accept.isPending ? "Please wait…" : "Yes, accept"}
+                onPress={() => accept.mutate(bid.id)}
+              />
+              <Button
+                disabled={accept.isPending}
+                label="Cancel"
+                onPress={() => choose(undefined)}
+                variant="secondary"
+              />
+            </View>
+          ) : null}
+        </BidCard>
+      ))}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { color: colors.text, fontSize: 22, fontWeight: "700" },
+  text: { color: colors.muted, fontSize: 16 },
+  confirmation: { gap: 12 },
+  question: { color: colors.text, fontSize: 16, lineHeight: 24 },
+  error: { color: colors.error, fontSize: 14 },
+});
