@@ -23,4 +23,11 @@ if (!result.Successful)
 }
 
 Console.WriteLine("Database is up to date.");
+
+if (configuration["DemoPassword"] is { Length: > 0 } demoPassword)
+{
+    await DemoData.SeedAsync(connectionString, demoPassword);
+    Console.WriteLine("Demo data is ready.");
+}
+
 return 0;
