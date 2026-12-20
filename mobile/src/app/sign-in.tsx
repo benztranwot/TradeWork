@@ -1,7 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "expo-router";
 import { useForm } from "react-hook-form";
-import { StyleSheet } from "react-native";
 
 import { signInSchema, type SignInInput } from "@/api/auth";
 import { describeError } from "@/api/client";
@@ -9,7 +7,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { AuthIntro } from "@/auth/AuthIntro";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
-import { colors } from "@/ui/theme";
+import { TextLink } from "@/ui/TextLink";
 import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 export default function SignInScreen() {
@@ -33,9 +31,9 @@ export default function SignInScreen() {
     <FormScreen
       error={formState.errors.root?.message}
       footer={
-        <Link href="/sign-up" replace style={styles.link}>
+        <TextLink href="/sign-up" replace>
           New to TradeWork? Create an account
-        </Link>
+        </TextLink>
       }
       intro={<AuthIntro />}
       isSubmitting={formState.isSubmitting}
@@ -62,7 +60,3 @@ export default function SignInScreen() {
     </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  link: { color: colors.primary, fontSize: 16 },
-});

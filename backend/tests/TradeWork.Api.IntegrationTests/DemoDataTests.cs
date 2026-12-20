@@ -61,6 +61,72 @@ public class DemoDataTests(ApiFactory factory)
         Assert.Equal("original", await users.ExecuteScalarAsync());
     }
 
+    [Fact]
+    public async Task Contact_IsNotSharedWithEveryoneUsingADemoAccount()
+    {
+        const string password = "contact-demo-password";
+        var connectionString = CreateDatabase("demo_contact");
+        await DemoData.SeedAsync(connectionString, password);
+        var app = factory.WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:Postgres", connectionString)
+        );
+        var visitor = await app.CreateSignedInClientAsync("Client");
+        var demoPro = app.CreateClient();
+        var session = await (
+            await demoPro.PostAsJsonAsync(
+                "/api/v1/auth/login",
+                new { email = "demo.pro@example.com", password }
+            )
+        ).Content.ReadFromJsonAsync<JsonElement>();
+        demoPro.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            session.GetProperty("accessToken").GetString()
+        );
+        var job = await (
+            await visitor.PostAsJsonAsync(
+                "/api/v1/jobs",
+                new
+                {
+                    tradeId = 3,
+                    title = "Fix a tap",
+                    description = "The kitchen tap drips all night.",
+                    budgetMin = 100,
+                    budgetMax = 200,
+                    zip = "02134",
+                }
+            )
+        ).Content.ReadFromJsonAsync<JsonElement>();
+        var jobId = job.GetProperty("id").GetGuid();
+        var bid = await (
+            await demoPro.PostAsJsonAsync(
+                $"/api/v1/jobs/{jobId}/bids",
+                new
+                {
+                    amount = 150,
+                    estimatedDays = 2,
+                    message = "I can help.",
+                }
+            )
+        ).Content.ReadFromJsonAsync<JsonElement>();
+        var accept = await visitor.PostAsync(
+            $"/api/v1/jobs/{jobId}/bids/{bid.GetProperty("id").GetGuid()}/accept",
+            null
+        );
+        accept.EnsureSuccessStatusCode();
+
+        var forVisitor = await visitor.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/jobs/{jobId}/contact"
+        );
+        var forDemoPro = await demoPro.GetAsync($"/api/v1/jobs/{jobId}/contact");
+        var demoToDemo = await demoPro.GetFromJsonAsync<JsonElement>(
+            "/api/v1/jobs/019b0000-0000-7000-8000-000000000105/contact"
+        );
+
+        Assert.Equal("demo.pro@example.com", forVisitor.GetProperty("email").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, forDemoPro.StatusCode);
+        Assert.Equal("demo.client@example.com", demoToDemo.GetProperty("email").GetString());
+    }
+
     [Theory]
     [InlineData(11)]
     [InlineData(129)]

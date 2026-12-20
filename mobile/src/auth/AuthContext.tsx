@@ -17,6 +17,7 @@ import {
 } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import { queryClient } from "@/api/queryClient";
+import { deleteAllDrafts } from "@/ui/drafts";
 
 import { clearSession, readSession, writeSession } from "./sessionStorage";
 
@@ -68,6 +69,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const endSession = useCallback(() => {
     setSession(null);
     queryClient.clear();
+    deleteAllDrafts();
   }, []);
 
   const signOut = useCallback(async () => {

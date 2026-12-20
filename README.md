@@ -1,16 +1,33 @@
 # TradeWork
 
-A marketplace that connects homeowners and landlords with tradespeople: general contractors,
-electricians, plumbers, HVAC technicians and landscapers. Clients post jobs; pros bid on them.
+A marketplace that connects homeowners and landlords with tradespeople such as electricians, plumbers and painters.
+Clients post jobs, pros send bids, and the client hires the one they like. One codebase runs on iPhone, Android and the web.
 
 **Live demo:** https://delightful-mushroom-02b1deb10.8.azurestaticapps.net (the free server sleeps when idle, so the first load can take a minute)
+
+| Client: my jobs | Client: compare bids | Pro: open jobs | Pro: my bids |
+| --- | --- | --- | --- |
+| ![A client's jobs with the number of bids on each](docs/images/my-jobs.png) | ![Three bids on a painting job](docs/images/compare-bids.png) | ![Open jobs with a trade filter](docs/images/open-jobs.png) | ![A pro's bids, with the won job first](docs/images/my-bids.png) |
+
+## Try the demo
+
+Sign in with one of these accounts. The password for all of them is `hashed123456`.
+
+| Account | Email |
+| --- | --- |
+| Client with five jobs and several bids | `demo.client@example.com` |
+| Pro who has won a job | `demo.pro@example.com` |
+| Pro whose bid wasn't chosen | `demo.pro3@example.com` |
+
+Everyone shares these accounts, so jobs and bids change over time. You can also create your own account with a made-up
+email address.
 
 ## Tech stack
 
 - **API:** ASP.NET Core (.NET 10), Dapper, PostgreSQL
 - **Mobile + web:** React Native (Expo), TypeScript
 - **DevOps:** Docker, GitHub Actions, Render, Neon, Azure Static Web Apps
-- **Performance:** k6, nginx, Redis, PgBouncer, Postgres read replica, Prometheus + Grafana
+- **Testing:** xUnit integration tests against a real PostgreSQL in Testcontainers
 
 ## Local setup
 
@@ -73,7 +90,3 @@ docker compose --profile app up -d --build --wait
 ```
 
 Starts Postgres, applies migrations and serves the API at http://localhost:8080.
-
-## Status
-
-Work in progress.

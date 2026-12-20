@@ -1,14 +1,20 @@
+import type { PropsWithChildren } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing, typography } from "./theme";
 
-type NoticeProps = {
+type NoticeProps = PropsWithChildren<{
   title: string;
   text: string;
   tone?: "info" | "success";
-};
+}>;
 
-export function Notice({ title, text, tone = "info" }: NoticeProps) {
+export function Notice({
+  title,
+  text,
+  tone = "info",
+  children,
+}: NoticeProps) {
   return (
     <View
       role="status"
@@ -16,6 +22,7 @@ export function Notice({ title, text, tone = "info" }: NoticeProps) {
     >
       <Text style={typography.subheading}>{title}</Text>
       <Text style={typography.body}>{text}</Text>
+      {children}
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { apiRequest } from "./client";
+import { pageSchema, type Page } from "./page";
 
 const tradeSchema = z.object({
   id: z.number(),
@@ -18,13 +19,17 @@ const jobSummarySchema = z.object({
   createdAt: z.string(),
 });
 
+const clientJobSchema = jobSummarySchema.extend({
+  bidCount: z.number().optional(),
+});
+
 const jobDetailsSchema = jobSummarySchema.extend({
   description: z.string(),
 });
 
-const jobPageSchema = z.object({
-  items: z.array(jobSummarySchema),
-  nextPage: z.number().nullable(),
+const jobContactSchema = z.object({
+  name: z.string(),
+  email: z.string(),
 });
 
 export const dollarsSchema = z
@@ -32,7 +37,7 @@ export const dollarsSchema = z
   .trim()
   .regex(
     /^\$?\s*([0-9]+|[0-9]{1,3}(,[0-9]{3})+)(\.00?)?$/,
-    "Enter whole dollars without cents, like 250 or $1,200.",
+    "Enter one amount in whole dollars, like 250 or $1,200.",
   )
   .transform((value) => value.replace(/\..*$/, "").replace(/[^0-9]/g, ""))
   .refine(
@@ -73,8 +78,9 @@ export const postJobSchema = z
 
 export type Trade = z.infer<typeof tradeSchema>;
 export type JobSummary = z.infer<typeof jobSummarySchema>;
+export type ClientJob = z.infer<typeof clientJobSchema>;
+export type JobContact = z.infer<typeof jobContactSchema>;
 export type JobDetails = z.infer<typeof jobDetailsSchema>;
-export type JobPage = z.infer<typeof jobPageSchema>;
 export type PostJobInput = z.infer<typeof postJobSchema>;
 
 export async function getTrades(signal?: AbortSignal): Promise<Trade[]> {
@@ -105,12 +111,12 @@ export async function getMyJobs(
   accessToken: string,
   page: number,
   signal?: AbortSignal,
-): Promise<JobPage> {
+): Promise<Page<ClientJob>> {
   const body = await apiRequest(`/api/v1/jobs/mine?page=${page}`, {
     accessToken,
     signal,
   });
-  return jobPageSchema.parse(body);
+  return pageSchema(clientJobSchema).parse(body);
 }
 
 export async function getJobFeed(
@@ -118,13 +124,13 @@ export async function getJobFeed(
   tradeId: number | undefined,
   page: number,
   signal?: AbortSignal,
-): Promise<JobPage> {
+): Promise<Page<JobSummary>> {
   const filter = tradeId === undefined ? "" : `&tradeId=${tradeId}`;
   const body = await apiRequest(`/api/v1/jobs/feed?page=${page}${filter}`, {
     accessToken,
     signal,
   });
-  return jobPageSchema.parse(body);
+  return pageSchema(jobSummarySchema).parse(body);
 }
 
 export async function getJob(
@@ -137,4 +143,16 @@ export async function getJob(
     signal,
   });
   return jobDetailsSchema.parse(body);
+}
+
+export async function getJobContact(
+  accessToken: string,
+  jobId: string,
+  signal?: AbortSignal,
+): Promise<JobContact> {
+  const body = await apiRequest(
+    `/api/v1/jobs/${encodeURIComponent(jobId)}/contact`,
+    { accessToken, signal },
+  );
+  return jobContactSchema.parse(body);
 }

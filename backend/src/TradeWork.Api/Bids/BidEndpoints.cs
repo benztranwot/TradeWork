@@ -1,9 +1,11 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Idempotency;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Users;
 
 namespace TradeWork.Api.Bids;
@@ -19,6 +21,8 @@ public static class BidEndpoints
         group
             .MapPost("/{bidId:guid}/accept", AcceptAsync)
             .RequireAuthorization(AuthPolicies.Client);
+
+        routes.MapGet("/api/v1/bids/mine", ListMineAsync).RequireAuthorization(AuthPolicies.Pro);
     }
 
     private static async Task<IResult> PlaceAsync(
@@ -79,6 +83,13 @@ public static class BidEndpoints
             ? Results.Ok(await bids.ListByJobAsync(jobId, cancellationToken))
             : Results.NotFound();
     }
+
+    private static Task<Page<ProBidSummary>> ListMineAsync(
+        ClaimsPrincipal principal,
+        IBidRepository bids,
+        CancellationToken cancellationToken,
+        [Range(1, PageLimits.MaxPage)] int page = 1
+    ) => bids.ListByProAsync(principal.GetUserId(), page, cancellationToken);
 
     private static async Task<IResult> AcceptAsync(
         Guid jobId,

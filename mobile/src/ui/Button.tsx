@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: "center",
     minHeight: 48,
+    outlineOffset: 2,
     paddingHorizontal: 20,
     paddingVertical: spacing.sm,
   },

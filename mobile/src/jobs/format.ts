@@ -19,6 +19,13 @@ export function formatDays(days: number) {
   return days === 1 ? "1 day" : `${days} days`;
 }
 
+export function formatBidCount(count: number) {
+  if (count === 0) {
+    return "No bids yet";
+  }
+  return count === 1 ? "1 bid" : `${count} bids`;
+}
+
 function startOfDay(date: Date) {
   return new Date(
     date.getFullYear(),

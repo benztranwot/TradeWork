@@ -69,6 +69,7 @@ export function AccountMenu() {
           accessibilityRole="button"
           onPress={close}
           style={styles.backdrop}
+          tabIndex={-1}
         />
         <View
           style={[
@@ -83,7 +84,7 @@ export function AccountMenu() {
             <Text style={typography.subheading}>{displayName}</Text>
             <Text style={typography.small}>{email}</Text>
             <Text style={typography.small}>
-              {role === "Client" ? "Client account" : "Tradesperson account"}
+              {role === "Client" ? "Account for posting jobs" : "Tradesperson account"}
             </Text>
             {signOutFailed ? (
               <Text accessibilityRole="alert" style={styles.error}>

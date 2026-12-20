@@ -1,9 +1,9 @@
-INSERT INTO users (id, email, password_hash, role, display_name) VALUES
-    ('019b0000-0000-7000-8000-000000000001', 'demo.client@example.com', @PasswordHash, 'Client', 'Dana Miller'),
-    ('019b0000-0000-7000-8000-000000000002', 'demo.pro@example.com',    @PasswordHash, 'Pro',    'Chris Walker'),
-    ('019b0000-0000-7000-8000-000000000003', 'demo.pro2@example.com',   @PasswordHash, 'Pro',    'Alex Rivera'),
-    ('019b0000-0000-7000-8000-000000000004', 'demo.pro3@example.com',   @PasswordHash, 'Pro',    'Sam Patel')
-ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash;
+INSERT INTO users (id, email, password_hash, role, display_name, is_demo) VALUES
+    ('019b0000-0000-7000-8000-000000000001', 'demo.client@example.com', @PasswordHash, 'Client', 'Dana Miller', true),
+    ('019b0000-0000-7000-8000-000000000002', 'demo.pro@example.com',    @PasswordHash, 'Pro',    'Chris Walker', true),
+    ('019b0000-0000-7000-8000-000000000003', 'demo.pro2@example.com',   @PasswordHash, 'Pro',    'Alex Rivera', true),
+    ('019b0000-0000-7000-8000-000000000004', 'demo.pro3@example.com',   @PasswordHash, 'Pro',    'Sam Patel', true)
+ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash, is_demo = true;
 
 INSERT INTO jobs (id, client_id, trade_id, title, description, budget_min, budget_max, zip, status, created_at) VALUES
     ('019b0000-0000-7000-8000-000000000101', '019b0000-0000-7000-8000-000000000001', 3, 'Replace a leaking kitchen faucet',

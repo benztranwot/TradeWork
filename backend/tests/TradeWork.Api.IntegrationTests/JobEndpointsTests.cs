@@ -85,6 +85,38 @@ public class JobEndpointsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Mine_CountsTheBidsOnEachJob()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var busy = await PostJobAsync(client, title: "Two bids");
+        await PostJobAsync(client, title: "No bids");
+        for (var number = 1; number <= 2; number++)
+        {
+            var pro = await factory.CreateSignedInClientAsync("Pro");
+            var bid = await pro.PostAsJsonAsync(
+                $"{busy.Headers.Location}/bids",
+                new
+                {
+                    amount = 150,
+                    estimatedDays = 2,
+                    message = "I can help.",
+                }
+            );
+            bid.EnsureSuccessStatusCode();
+        }
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/v1/jobs/mine");
+
+        Assert.Equal(["No bids", "Two bids"], Titles(page));
+        Assert.Equal(
+            [0, 2],
+            page.GetProperty("items")
+                .EnumerateArray()
+                .Select(job => job.GetProperty("bidCount").GetInt32())
+        );
+    }
+
+    [Fact]
     public async Task Feed_ListsOpenJobsOfOneTradeNewestFirst()
     {
         var client = await factory.CreateSignedInClientAsync("Client");

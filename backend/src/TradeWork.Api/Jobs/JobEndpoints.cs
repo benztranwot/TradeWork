@@ -5,6 +5,7 @@ using TradeWork.Api.Auth;
 using TradeWork.Api.Idempotency;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Jobs;
 using TradeWork.Domain.Users;
 
@@ -12,8 +13,6 @@ namespace TradeWork.Api.Jobs;
 
 public static class JobEndpoints
 {
-    private const int MaxPage = 10_000;
-
     public static void MapJobEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/v1/jobs").RequireAuthorization();
@@ -22,6 +21,7 @@ public static class JobEndpoints
         group.MapGet("/mine", ListMineAsync).RequireAuthorization(AuthPolicies.Client);
         group.MapGet("/feed", ListFeedAsync).RequireAuthorization(AuthPolicies.Pro);
         group.MapGet("/{id:guid}", GetAsync);
+        group.MapGet("/{id:guid}/contact", GetContactAsync);
     }
 
     private static async Task<IResult> PostAsync(
@@ -56,18 +56,18 @@ public static class JobEndpoints
         };
     }
 
-    private static Task<JobPage> ListMineAsync(
+    private static Task<Page<ClientJobSummary>> ListMineAsync(
         ClaimsPrincipal principal,
         IJobRepository jobs,
         CancellationToken cancellationToken,
-        [Range(1, MaxPage)] int page = 1
+        [Range(1, PageLimits.MaxPage)] int page = 1
     ) => jobs.ListByClientAsync(principal.GetUserId(), page, cancellationToken);
 
-    private static Task<JobPage> ListFeedAsync(
+    private static Task<Page<JobSummary>> ListFeedAsync(
         IJobRepository jobs,
         CancellationToken cancellationToken,
         short? tradeId = null,
-        [Range(1, MaxPage)] int page = 1
+        [Range(1, PageLimits.MaxPage)] int page = 1
     ) => jobs.ListOpenAsync(tradeId, page, cancellationToken);
 
     private static async Task<IResult> GetAsync(
@@ -82,6 +82,17 @@ public static class JobEndpoints
         return job is not null && await CanViewAsync(principal, job, bids, cancellationToken)
             ? Results.Ok(job)
             : Results.NotFound();
+    }
+
+    private static async Task<IResult> GetContactAsync(
+        Guid id,
+        ClaimsPrincipal principal,
+        IJobRepository jobs,
+        CancellationToken cancellationToken
+    )
+    {
+        var contact = await jobs.FindContactAsync(id, principal.GetUserId(), cancellationToken);
+        return contact is null ? Results.NotFound() : Results.Ok(contact);
     }
 
     private static async Task<bool> CanViewAsync(

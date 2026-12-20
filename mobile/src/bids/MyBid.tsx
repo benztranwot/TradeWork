@@ -8,14 +8,10 @@ import { Notice } from "@/ui/Notice";
 import { typography } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
+import { JobContact } from "./JobContact";
 import { BidForm } from "./BidForm";
 import { useBids } from "./queries";
-
-const statusTexts: Record<Bid["status"], string> = {
-  Pending: "Waiting for the client",
-  Accepted: "Won",
-  Declined: "Not chosen",
-};
+import { proStatusTexts } from "./status";
 
 const notices: Record<Bid["status"], { title: string; text: string }> = {
   Pending: {
@@ -24,11 +20,11 @@ const notices: Record<Bid["status"], { title: string; text: string }> = {
   },
   Accepted: {
     title: "You won this job",
-    text: "The client accepted your bid.",
+    text: "The client accepted your bid. Email them to arrange the work.",
   },
   Declined: {
     title: "The client chose another bid",
-    text: "Go back to the open jobs to find your next one.",
+    text: "Look through the open jobs to find your next one.",
   },
 };
 
@@ -51,8 +47,14 @@ export function MyBid({ job }: { job: JobDetails }) {
         <Notice
           {...notices[bid.status]}
           tone={bid.status === "Accepted" ? "success" : "info"}
+        >
+          {bid.status === "Accepted" ? <JobContact jobId={job.id} /> : null}
+        </Notice>
+        <BidCard
+          bid={bid}
+          status={proStatusTexts[bid.status]}
+          title="Your bid"
         />
-        <BidCard bid={bid} status={statusTexts[bid.status]} title="Your bid" />
       </>
     );
   }
@@ -62,7 +64,7 @@ export function MyBid({ job }: { job: JobDetails }) {
       <Text accessibilityRole="header" style={typography.heading}>
         Place a bid
       </Text>
-      <BidForm jobId={job.id} />
+      <BidForm job={job} />
     </>
   ) : null;
 }

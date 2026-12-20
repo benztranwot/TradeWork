@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import { apiRequest } from "./client";
 import { dollarsSchema } from "./jobs";
+import { pageSchema, type Page } from "./page";
+
+const bidStatusSchema = z.enum(["Pending", "Accepted", "Declined"]);
 
 const bidSchema = z.object({
   id: z.string(),
@@ -9,7 +12,19 @@ const bidSchema = z.object({
   amount: z.number(),
   estimatedDays: z.number(),
   message: z.string(),
-  status: z.enum(["Pending", "Accepted", "Declined"]),
+  status: bidStatusSchema,
+  createdAt: z.string(),
+});
+
+const myBidSchema = z.object({
+  id: z.string(),
+  jobId: z.string(),
+  jobTitle: z.string(),
+  tradeName: z.string(),
+  zip: z.string(),
+  amount: z.number(),
+  estimatedDays: z.number(),
+  status: bidStatusSchema,
   createdAt: z.string(),
 });
 
@@ -18,7 +33,7 @@ export const placeBidSchema = z.object({
   estimatedDays: z
     .string()
     .trim()
-    .regex(/^[0-9]+$/, "Enter a whole number of days, like 2.")
+    .regex(/^[0-9]+$/, "Enter a whole number, like 2. Use 1 for anything up to a day.")
     .refine(
       (value) => Number(value) >= 1 && Number(value) <= 365,
       "Enter 1 to 365 days. Use 1 for anything shorter.",
@@ -31,6 +46,7 @@ export const placeBidSchema = z.object({
 });
 
 export type Bid = z.infer<typeof bidSchema>;
+export type MyBid = z.infer<typeof myBidSchema>;
 export type PlaceBidInput = z.infer<typeof placeBidSchema>;
 
 function bidsPath(jobId: string) {
@@ -44,6 +60,18 @@ export async function getBids(
 ): Promise<Bid[]> {
   const body = await apiRequest(bidsPath(jobId), { accessToken, signal });
   return z.array(bidSchema).parse(body);
+}
+
+export async function getMyBids(
+  accessToken: string,
+  page: number,
+  signal?: AbortSignal,
+): Promise<Page<MyBid>> {
+  const body = await apiRequest(`/api/v1/bids/mine?page=${page}`, {
+    accessToken,
+    signal,
+  });
+  return pageSchema(myBidSchema).parse(body);
 }
 
 export async function placeBid(

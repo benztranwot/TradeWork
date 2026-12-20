@@ -1,3 +1,4 @@
+import type { ComponentRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Loading } from "@/ui/Loading";
@@ -10,6 +11,7 @@ import {
   typography,
 } from "@/ui/theme";
 import { useIsWide } from "@/ui/useIsWide";
+import { useRadioGroup } from "@/ui/useRadioGroup";
 
 import { useTrades } from "./queries";
 
@@ -18,6 +20,7 @@ type TradePickerProps = {
   onChange: (tradeId: number | undefined) => void;
   error?: string;
   includeAll?: boolean;
+  focusRef?: (radio: ComponentRef<typeof View> | null) => void;
 };
 
 export function TradePicker({
@@ -25,9 +28,20 @@ export function TradePicker({
   onChange,
   error,
   includeAll = false,
+  focusRef,
 }: TradePickerProps) {
   const trades = useTrades();
   const isWide = useIsWide();
+  const options = [
+    ...(includeAll ? [{ id: undefined, name: "All trades" }] : []),
+    ...(trades.data ?? []),
+  ];
+  const getRadioProps = useRadioGroup(
+    options.map((trade) => trade.id),
+    value,
+    onChange,
+    focusRef,
+  );
 
   if (trades.isPending) {
     return <Loading />;
@@ -38,19 +52,12 @@ export function TradePicker({
     );
   }
 
-  const options = [
-    ...(includeAll ? [{ id: undefined, name: "All trades" }] : []),
-    ...trades.data,
-  ];
-
-  const chips = options.map((trade) => {
+  const chips = options.map((trade, index) => {
     const isSelected = trade.id === value;
     return (
       <Pressable
-        accessibilityRole="radio"
-        aria-checked={isSelected}
+        {...getRadioProps(index)}
         key={trade.name}
-        onPress={() => onChange(trade.id)}
         style={[styles.option, isSelected && styles.optionSelected]}
       >
         <Text
