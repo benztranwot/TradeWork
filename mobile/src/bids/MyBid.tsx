@@ -8,6 +8,7 @@ import { Notice } from "@/ui/Notice";
 import { typography } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
+import { JobContact } from "./JobContact";
 import { BidForm } from "./BidForm";
 import { useBids } from "./queries";
 import { proStatusTexts } from "./status";
@@ -19,7 +20,7 @@ const notices: Record<Bid["status"], { title: string; text: string }> = {
   },
   Accepted: {
     title: "You won this job",
-    text: "The client accepted your bid.",
+    text: "The client accepted your bid. Email them to arrange the work.",
   },
   Declined: {
     title: "The client chose another bid",
@@ -46,7 +47,9 @@ export function MyBid({ job }: { job: JobDetails }) {
         <Notice
           {...notices[bid.status]}
           tone={bid.status === "Accepted" ? "success" : "info"}
-        />
+        >
+          {bid.status === "Accepted" ? <JobContact jobId={job.id} /> : null}
+        </Notice>
         <BidCard
           bid={bid}
           status={proStatusTexts[bid.status]}

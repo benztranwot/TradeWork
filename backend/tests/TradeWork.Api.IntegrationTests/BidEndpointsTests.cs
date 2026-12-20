@@ -212,6 +212,35 @@ public class BidEndpointsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Contact_IsSharedOnlyBetweenTheClientAndTheHiredPro()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var winner = await factory.CreateSignedInClientAsync("Pro");
+        var loser = await factory.CreateSignedInClientAsync("Pro");
+        var otherClient = await factory.CreateSignedInClientAsync("Client");
+        var jobId = await PostJobAsync(client);
+        var url = $"/api/v1/jobs/{jobId}/contact";
+        var winningBidId = await AddBidAsync(winner, jobId);
+        await AddBidAsync(loser, jobId);
+
+        var beforeHiring = await client.GetAsync(url);
+        await AcceptAsync(client, jobId, winningBidId);
+
+        Assert.Equal(HttpStatusCode.NotFound, beforeHiring.StatusCode);
+        var proContact = await client.GetFromJsonAsync<JsonElement>(url);
+        var clientContact = await winner.GetFromJsonAsync<JsonElement>(url);
+        Assert.Equal(await EmailOfAsync(winner), proContact.GetProperty("email").GetString());
+        Assert.Equal(await EmailOfAsync(client), clientContact.GetProperty("email").GetString());
+        Assert.Equal("Test User", clientContact.GetProperty("name").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, (await loser.GetAsync(url)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherClient.GetAsync(url)).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await factory.CreateClient().GetAsync(url)).StatusCode
+        );
+    }
+
+    [Fact]
     public async Task Accept_PicksOneWinnerWhenRequestsRace()
     {
         var client = await factory.CreateSignedInClientAsync("Client");
@@ -307,6 +336,12 @@ public class BidEndpointsTests(ApiFactory factory)
         {
             await Task.Delay(20);
         }
+    }
+
+    private static async Task<string?> EmailOfAsync(HttpClient user)
+    {
+        var me = await user.GetFromJsonAsync<JsonElement>("/api/v1/me");
+        return me.GetProperty("email").GetString();
     }
 
     private static async Task<Guid> PostJobAsync(HttpClient client, string title = "Fix a tap")

@@ -1,6 +1,12 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { getJob, getJobFeed, getMyJobs, getTrades } from "@/api/jobs";
+import {
+  getJob,
+  getJobContact,
+  getJobFeed,
+  getMyJobs,
+  getTrades,
+} from "@/api/jobs";
 import { useAccessToken } from "@/auth/AuthContext";
 
 export const jobsKey = ["jobs"];
@@ -49,6 +55,16 @@ export function useJob(id: string) {
   return useQuery({
     queryKey: jobKey(id),
     queryFn: ({ signal }) => getJob(accessToken, id, signal),
+    enabled: accessToken !== "",
+  });
+}
+
+export function useJobContact(jobId: string) {
+  const accessToken = useAccessToken();
+
+  return useQuery({
+    queryKey: [...jobKey(jobId), "contact"],
+    queryFn: ({ signal }) => getJobContact(accessToken, jobId, signal),
     enabled: accessToken !== "",
   });
 }

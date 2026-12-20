@@ -27,6 +27,11 @@ const jobDetailsSchema = jobSummarySchema.extend({
   description: z.string(),
 });
 
+const jobContactSchema = z.object({
+  name: z.string(),
+  email: z.string(),
+});
+
 export const dollarsSchema = z
   .string()
   .trim()
@@ -74,6 +79,7 @@ export const postJobSchema = z
 export type Trade = z.infer<typeof tradeSchema>;
 export type JobSummary = z.infer<typeof jobSummarySchema>;
 export type ClientJob = z.infer<typeof clientJobSchema>;
+export type JobContact = z.infer<typeof jobContactSchema>;
 export type JobDetails = z.infer<typeof jobDetailsSchema>;
 export type PostJobInput = z.infer<typeof postJobSchema>;
 
@@ -137,4 +143,16 @@ export async function getJob(
     signal,
   });
   return jobDetailsSchema.parse(body);
+}
+
+export async function getJobContact(
+  accessToken: string,
+  jobId: string,
+  signal?: AbortSignal,
+): Promise<JobContact> {
+  const body = await apiRequest(
+    `/api/v1/jobs/${encodeURIComponent(jobId)}/contact`,
+    { accessToken, signal },
+  );
+  return jobContactSchema.parse(body);
 }

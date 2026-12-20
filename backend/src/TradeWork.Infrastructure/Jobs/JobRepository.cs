@@ -66,6 +66,32 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
         );
     }
 
+    public async Task<JobContact?> FindContactAsync(
+        Guid jobId,
+        Guid userId,
+        CancellationToken cancellationToken
+    )
+    {
+        const string sql = """
+            SELECT other.display_name AS Name, other.email
+            FROM jobs j
+            JOIN bids b ON b.job_id = j.id AND b.status = 'Accepted'
+            JOIN users other
+              ON other.id = CASE WHEN j.client_id = @UserId THEN b.pro_id ELSE j.client_id END
+            WHERE j.id = @JobId AND @UserId IN (j.client_id, b.pro_id)
+            """;
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<JobContact>(
+            new CommandDefinition(
+                sql,
+                new { JobId = jobId, UserId = userId },
+                cancellationToken: cancellationToken
+            )
+        );
+    }
+
     public Task<Page<ClientJobSummary>> ListByClientAsync(
         Guid clientId,
         int page,

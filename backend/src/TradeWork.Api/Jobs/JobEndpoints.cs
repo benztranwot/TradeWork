@@ -22,6 +22,7 @@ public static class JobEndpoints
         group.MapGet("/mine", ListMineAsync).RequireAuthorization(AuthPolicies.Client);
         group.MapGet("/feed", ListFeedAsync).RequireAuthorization(AuthPolicies.Pro);
         group.MapGet("/{id:guid}", GetAsync);
+        group.MapGet("/{id:guid}/contact", GetContactAsync);
     }
 
     private static async Task<IResult> PostAsync(
@@ -82,6 +83,17 @@ public static class JobEndpoints
         return job is not null && await CanViewAsync(principal, job, bids, cancellationToken)
             ? Results.Ok(job)
             : Results.NotFound();
+    }
+
+    private static async Task<IResult> GetContactAsync(
+        Guid id,
+        ClaimsPrincipal principal,
+        IJobRepository jobs,
+        CancellationToken cancellationToken
+    )
+    {
+        var contact = await jobs.FindContactAsync(id, principal.GetUserId(), cancellationToken);
+        return contact is null ? Results.NotFound() : Results.Ok(contact);
     }
 
     private static async Task<bool> CanViewAsync(

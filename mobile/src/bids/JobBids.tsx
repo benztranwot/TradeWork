@@ -16,6 +16,7 @@ import { Notice } from "@/ui/Notice";
 import { colors, spacing, typography } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
+import { JobContact } from "./JobContact";
 import { bidsKey, useBids } from "./queries";
 
 const statusTexts: Record<Bid["status"], string> = {
@@ -72,10 +73,12 @@ export function JobBids({ job }: { job: JobDetails }) {
     <>
       {acceptedBid ? (
         <Notice
-          text="Their bid is accepted, and this job is closed to new bids."
+          text="This job is now closed to new bids. Email them to arrange the work."
           title={`You hired ${acceptedBid.proName}`}
           tone="success"
-        />
+        >
+          <JobContact jobId={job.id} />
+        </Notice>
       ) : null}
       {job.status === "Open" && bids.data.length === 0 ? (
         <Notice
