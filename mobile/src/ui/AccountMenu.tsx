@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
@@ -10,6 +18,7 @@ import { colors, minTouchSize, radius, spacing, typography } from "./theme";
 export function AccountMenu() {
   const { session, signOut } = useAuth();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
@@ -61,21 +70,31 @@ export function AccountMenu() {
           onPress={close}
           style={styles.backdrop}
         />
-        <View style={[styles.menu, { top: insets.top + spacing.sm }]}>
-          <Text style={typography.subheading}>{displayName}</Text>
-          <Text style={typography.small}>{email}</Text>
-          <Text style={typography.small}>
-            {role === "Client" ? "Client account" : "Tradesperson account"}
-          </Text>
-          {signOutFailed ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              Couldn&apos;t sign out. Please try again.
+        <View
+          style={[
+            styles.menu,
+            {
+              maxHeight: height - insets.top - insets.bottom - spacing.md,
+              top: insets.top + spacing.sm,
+            },
+          ]}
+        >
+          <ScrollView contentContainerStyle={styles.menuContent}>
+            <Text style={typography.subheading}>{displayName}</Text>
+            <Text style={typography.small}>{email}</Text>
+            <Text style={typography.small}>
+              {role === "Client" ? "Client account" : "Tradesperson account"}
             </Text>
-          ) : null}
-          <View style={styles.actions}>
-            <Button label="Sign out" onPress={() => void handleSignOut()} />
-            <Button label="Close" onPress={close} variant="secondary" />
-          </View>
+            {signOutFailed ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                Couldn&apos;t sign out. Please try again.
+              </Text>
+            ) : null}
+            <View style={styles.actions}>
+              <Button label="Sign out" onPress={() => void handleSignOut()} />
+              <Button label="Close" onPress={close} variant="secondary" />
+            </View>
+          </ScrollView>
         </View>
       </Modal>
     </>
@@ -100,13 +119,12 @@ const styles = StyleSheet.create({
   menu: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    gap: spacing.xs,
     maxWidth: "90%",
-    padding: spacing.md,
     position: "absolute",
     right: spacing.md,
     width: 280,
   },
+  menuContent: { gap: spacing.xs, padding: spacing.md },
   actions: { gap: spacing.sm, marginTop: spacing.md },
   error: { ...typography.small, color: colors.error },
 });
