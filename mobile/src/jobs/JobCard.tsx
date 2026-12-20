@@ -2,20 +2,25 @@ import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 import type { JobSummary } from "@/api/jobs";
-import { colors } from "@/ui/theme";
+import { colors, radius, spacing, typography } from "@/ui/theme";
 
 import { formatBudget, formatDate } from "./format";
+import { JobStatus } from "./JobStatus";
 
-export function JobCard({ job }: { job: JobSummary }) {
+type JobCardProps = {
+  job: JobSummary;
+  showStatus: boolean;
+};
+
+export function JobCard({ job, showStatus }: JobCardProps) {
   return (
     <Link asChild href={{ pathname: "/jobs/[id]", params: { id: job.id } }}>
       <Pressable style={styles.card}>
-        <Text style={styles.title}>{job.title}</Text>
-        <Text style={styles.text}>
-          {job.tradeName} · {formatBudget(job)} · {job.zip}
-        </Text>
-        <Text style={styles.text}>
-          {job.status} · Posted {formatDate(job.createdAt)}
+        {showStatus ? <JobStatus status={job.status} /> : null}
+        <Text style={typography.subheading}>{job.title}</Text>
+        <Text style={styles.budget}>{formatBudget(job)}</Text>
+        <Text style={typography.small}>
+          {job.tradeName} · {job.zip} · Posted {formatDate(job.createdAt)}
         </Text>
       </Pressable>
     </Link>
@@ -25,12 +30,12 @@ export function JobCard({ job }: { job: JobSummary }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 8,
+    borderColor: colors.divider,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    gap: 6,
-    padding: 16,
+    flexGrow: 1,
+    gap: spacing.sm,
+    padding: spacing.md,
   },
-  title: { color: colors.text, fontSize: 18, fontWeight: "600" },
-  text: { color: colors.muted, fontSize: 14 },
+  budget: { ...typography.body, fontWeight: "600" },
 });

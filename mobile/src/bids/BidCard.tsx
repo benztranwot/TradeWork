@@ -3,7 +3,14 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { Bid } from "@/api/bids";
 import { formatDate, formatDays, formatDollars } from "@/jobs/format";
-import { colors } from "@/ui/theme";
+import { StatusBadge } from "@/ui/StatusBadge";
+import { colors, radius, spacing, typography } from "@/ui/theme";
+
+const tones = {
+  Pending: "warning",
+  Accepted: "success",
+  Declined: "neutral",
+} as const;
 
 type BidCardProps = PropsWithChildren<{
   bid: Bid;
@@ -14,13 +21,15 @@ type BidCardProps = PropsWithChildren<{
 export function BidCard({ bid, title, status, children }: BidCardProps) {
   return (
     <View style={[styles.card, bid.status === "Accepted" && styles.accepted]}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.text}>
-        {formatDollars(bid.amount)} · {formatDays(bid.estimatedDays)} · Sent{" "}
-        {formatDate(bid.createdAt)}
+      <StatusBadge label={status} tone={tones[bid.status]} />
+      <View style={styles.row}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={typography.heading}>{formatDollars(bid.amount)}</Text>
+      </View>
+      <Text style={typography.small}>
+        {formatDays(bid.estimatedDays)} · Sent {formatDate(bid.createdAt)}
       </Text>
-      <Text style={styles.message}>{bid.message}</Text>
-      <Text style={styles.status}>{status}</Text>
+      <Text style={typography.body}>{bid.message}</Text>
       {children}
     </View>
   );
@@ -29,18 +38,18 @@ export function BidCard({ bid, title, status, children }: BidCardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 8,
+    borderColor: colors.divider,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    gap: 8,
-    padding: 16,
+    gap: spacing.sm,
+    padding: spacing.md,
   },
-  accepted: {
-    backgroundColor: colors.selected,
-    borderColor: colors.primary,
+  accepted: { borderColor: colors.success },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "space-between",
   },
-  title: { color: colors.text, fontSize: 18, fontWeight: "600" },
-  text: { color: colors.muted, fontSize: 14 },
-  message: { color: colors.text, fontSize: 16, lineHeight: 24 },
-  status: { color: colors.text, fontSize: 14, fontWeight: "600" },
+  title: { ...typography.subheading, flexShrink: 1 },
 });

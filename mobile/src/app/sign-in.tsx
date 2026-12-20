@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import { signInSchema, type SignInInput } from "@/api/auth";
 import { describeError } from "@/api/client";
 import { useAuth } from "@/auth/AuthContext";
+import { AuthIntro } from "@/auth/AuthIntro";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { colors } from "@/ui/theme";
@@ -36,6 +37,7 @@ export default function SignInScreen() {
           New to TradeWork? Create an account
         </Link>
       }
+      intro={<AuthIntro />}
       isSubmitting={formState.isSubmitting}
       onSubmit={submit}
       submitLabel="Sign in"

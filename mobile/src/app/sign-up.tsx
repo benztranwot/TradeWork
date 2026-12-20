@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import { signUpSchema, type SignUpInput } from "@/api/auth";
 import { describeError } from "@/api/client";
 import { useAuth } from "@/auth/AuthContext";
+import { AuthIntro } from "@/auth/AuthIntro";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { RolePicker } from "@/ui/RolePicker";
@@ -37,6 +38,7 @@ export default function SignUpScreen() {
           Already have an account? Sign in
         </Link>
       }
+      intro={<AuthIntro />}
       isSubmitting={formState.isSubmitting}
       onSubmit={submit}
       submitLabel="Create account"
