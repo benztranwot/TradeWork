@@ -32,7 +32,7 @@ internal static class PagedQuery
             )
         ).AsList();
 
-        return rows.Count > PageSize
+        return rows.Count > PageSize && page < PageLimits.MaxPage
             ? new Page<T>(rows.GetRange(0, PageSize), page + 1)
             : new Page<T>(rows, null);
     }

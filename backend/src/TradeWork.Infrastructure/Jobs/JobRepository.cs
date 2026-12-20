@@ -78,7 +78,10 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
             JOIN bids b ON b.job_id = j.id AND b.status = 'Accepted'
             JOIN users other
               ON other.id = CASE WHEN j.client_id = @UserId THEN b.pro_id ELSE j.client_id END
-            WHERE j.id = @JobId AND @UserId IN (j.client_id, b.pro_id)
+            JOIN users me ON me.id = @UserId
+            WHERE j.id = @JobId
+              AND @UserId IN (j.client_id, b.pro_id)
+              AND (other.is_demo OR NOT me.is_demo)
             """;
 
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

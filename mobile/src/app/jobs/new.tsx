@@ -10,7 +10,11 @@ import { useIdempotencyKey } from "@/api/useIdempotencyKey";
 import { useAccessToken } from "@/auth/AuthContext";
 import { jobsKey } from "@/jobs/queries";
 import { TradePicker } from "@/jobs/TradePicker";
-import { deleteDraft, readDraft, useSaveDraft } from "@/ui/drafts";
+import {
+  deleteDraftIfUnchanged,
+  readDraft,
+  useSaveDraft,
+} from "@/ui/drafts";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { TextLink } from "@/ui/TextLink";
@@ -20,7 +24,7 @@ const draftKey = "job";
 
 export default function PostJobScreen() {
   const accessToken = useAccessToken();
-  const getIdempotencyKey = useIdempotencyKey();
+  const getIdempotencyKey = useIdempotencyKey(draftKey);
   const form = useForm<PostJobInput>({
     resolver: zodResolver(postJobSchema),
     defaultValues: readDraft<PostJobInput>(draftKey) ?? {
@@ -37,8 +41,9 @@ export default function PostJobScreen() {
   const { mutateAsync } = useMutation({
     mutationFn: (input: PostJobInput) =>
       postJob(accessToken, input, getIdempotencyKey),
-    onSuccess: () => {
-      deleteDraft(draftKey);
+    onMutate: () => readDraft(draftKey),
+    onSuccess: (_job, _input, sentDraft) => {
+      deleteDraftIfUnchanged(draftKey, sentDraft);
       void queryClient.invalidateQueries({ queryKey: jobsKey });
     },
   });

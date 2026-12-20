@@ -9,7 +9,11 @@ import { queryClient } from "@/api/queryClient";
 import { useIdempotencyKey } from "@/api/useIdempotencyKey";
 import { useAccessToken } from "@/auth/AuthContext";
 import { formatBudget } from "@/jobs/format";
-import { deleteDraft, readDraft, useSaveDraft } from "@/ui/drafts";
+import {
+  deleteDraftIfUnchanged,
+  readDraft,
+  useSaveDraft,
+} from "@/ui/drafts";
 import { Form } from "@/ui/Form";
 import { FormTextField } from "@/ui/FormTextField";
 import { useSubmitOnce } from "@/ui/useSubmitOnce";
@@ -19,8 +23,8 @@ import { bidsKey } from "./queries";
 export function BidForm({ job }: { job: JobDetails }) {
   const jobId = job.id;
   const accessToken = useAccessToken();
-  const getIdempotencyKey = useIdempotencyKey();
   const draftKey = `bid-${jobId}`;
+  const getIdempotencyKey = useIdempotencyKey(draftKey);
   const form = useForm<PlaceBidInput>({
     resolver: zodResolver(placeBidSchema),
     defaultValues: readDraft<PlaceBidInput>(draftKey) ?? {
@@ -35,7 +39,9 @@ export function BidForm({ job }: { job: JobDetails }) {
   const { mutateAsync } = useMutation({
     mutationFn: (input: PlaceBidInput) =>
       placeBid(accessToken, jobId, input, getIdempotencyKey),
-    onSuccess: () => deleteDraft(draftKey),
+    onMutate: () => readDraft(draftKey),
+    onSuccess: (_bid, _input, sentDraft) =>
+      deleteDraftIfUnchanged(draftKey, sentDraft),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         void queryClient.invalidateQueries({ queryKey: bidsKey(jobId) });

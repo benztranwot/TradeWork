@@ -3,7 +3,6 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Idempotency;
-using TradeWork.Api.Paging;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
 using TradeWork.Application.Paging;

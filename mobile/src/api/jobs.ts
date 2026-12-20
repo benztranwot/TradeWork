@@ -20,7 +20,7 @@ const jobSummarySchema = z.object({
 });
 
 const clientJobSchema = jobSummarySchema.extend({
-  bidCount: z.number(),
+  bidCount: z.number().optional(),
 });
 
 const jobDetailsSchema = jobSummarySchema.extend({

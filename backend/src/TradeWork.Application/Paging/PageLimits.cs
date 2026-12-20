@@ -1,4 +1,4 @@
-namespace TradeWork.Api.Paging;
+namespace TradeWork.Application.Paging;
 
 public static class PageLimits
 {

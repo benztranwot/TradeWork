@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TradeWork.Api.IntegrationTests;
 
@@ -9,7 +10,7 @@ public static class TestAccounts
     private const string Password = "correct-horse-battery";
 
     public static async Task<HttpClient> CreateSignedInClientAsync(
-        this ApiFactory factory,
+        this WebApplicationFactory<Program> factory,
         string role
     )
     {

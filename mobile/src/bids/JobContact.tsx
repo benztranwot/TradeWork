@@ -1,5 +1,6 @@
 import { Linking, StyleSheet, Text, View } from "react-native";
 
+import { ApiError } from "@/api/client";
 import { useJobContact } from "@/jobs/queries";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
@@ -10,6 +11,13 @@ export function JobContact({ jobId }: { jobId: string }) {
 
   if (contact.isPending) {
     return <Loading />;
+  }
+  if (contact.error instanceof ApiError && contact.error.status === 404) {
+    return (
+      <Text style={typography.small}>
+        Contact details aren&apos;t shown on the shared demo accounts.
+      </Text>
+    );
   }
   if (contact.isError) {
     return (
@@ -24,7 +32,11 @@ export function JobContact({ jobId }: { jobId: string }) {
       <Text style={typography.label}>{name}</Text>
       <Text
         accessibilityRole="link"
-        onPress={() => void Linking.openURL(`mailto:${email}`)}
+        onPress={() =>
+          void Linking.openURL(
+            `mailto:${encodeURIComponent(email).replace("%40", "@")}`,
+          )
+        }
         selectable
         style={styles.email}
       >

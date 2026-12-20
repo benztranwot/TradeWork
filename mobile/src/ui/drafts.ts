@@ -1,14 +1,30 @@
 import { useEffect } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 
-const drafts = new Map<string, FieldValues>();
+type SentRequest = { body: string; key: string };
+type Draft = { values?: FieldValues; request?: SentRequest };
+
+const drafts = new Map<string, Draft>();
 
 export function readDraft<T extends FieldValues>(key: string) {
-  return drafts.get(key) as T | undefined;
+  return drafts.get(key)?.values as T | undefined;
 }
 
-export function deleteDraft(key: string) {
-  drafts.delete(key);
+export function readSentRequest(key: string) {
+  return drafts.get(key)?.request;
+}
+
+export function saveSentRequest(key: string, request: SentRequest) {
+  drafts.set(key, { ...drafts.get(key), request });
+}
+
+export function deleteDraftIfUnchanged(
+  key: string,
+  values: FieldValues | undefined,
+) {
+  if (drafts.get(key)?.values === values) {
+    drafts.delete(key);
+  }
 }
 
 export function deleteAllDrafts() {
@@ -24,7 +40,7 @@ export function useSaveDraft<T extends FieldValues, C, O>(
       subscribe({
         formState: { values: true },
         callback: ({ values }) => {
-          drafts.set(key, { ...values });
+          drafts.set(key, { ...drafts.get(key), values: { ...values } });
         },
       }),
     [key, subscribe],

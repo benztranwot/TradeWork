@@ -29,7 +29,11 @@ export function MyJobs() {
         <JobCard job={job}>
           <View style={styles.statusRow}>
             <JobStatus status={job.status} />
-            <Text style={typography.label}>{formatBidCount(job.bidCount)}</Text>
+            {job.bidCount === undefined ? null : (
+              <Text style={typography.label}>
+                {formatBidCount(job.bidCount)}
+              </Text>
+            )}
           </View>
         </JobCard>
       )}
