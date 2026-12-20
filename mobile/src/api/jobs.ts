@@ -60,10 +60,16 @@ export const postJobSchema = z
       .trim()
       .regex(/^[0-9]{5}$/, "Enter a 5-digit ZIP code."),
   })
-  .refine((job) => !(Number(job.budgetMax) < Number(job.budgetMin)), {
-    message: "The maximum can't be lower than the minimum.",
-    path: ["budgetMax"],
-  });
+  .refine(
+    ({ budgetMin, budgetMax }) =>
+      !dollarsSchema.safeParse(budgetMin).success ||
+      !dollarsSchema.safeParse(budgetMax).success ||
+      Number(budgetMax) >= Number(budgetMin),
+    {
+      message: "The maximum can't be lower than the minimum.",
+      path: ["budgetMax"],
+    },
+  );
 
 export type Trade = z.infer<typeof tradeSchema>;
 export type JobSummary = z.infer<typeof jobSummarySchema>;
