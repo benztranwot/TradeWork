@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { AccountBar } from "@/ui/AccountBar";
-import { colors } from "@/ui/theme";
+import { spacing, typography } from "@/ui/theme";
 
 import { JobList } from "./JobList";
 import { useJobFeed, useTrades } from "./queries";
@@ -24,8 +23,7 @@ export function JobFeed() {
       }
       header={
         <View style={styles.header}>
-          <AccountBar />
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" style={typography.title}>
             Open jobs
           </Text>
           {showFilter ? (
@@ -39,6 +37,5 @@ export function JobFeed() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 16 },
-  title: { color: colors.text, fontSize: 28, fontWeight: "700" },
+  header: { gap: spacing.md },
 });

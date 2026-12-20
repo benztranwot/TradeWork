@@ -18,10 +18,10 @@ export const placeBidSchema = z.object({
   estimatedDays: z
     .string()
     .trim()
-    .regex(/^[0-9]+$/, "Enter a whole number of days.")
+    .regex(/^[0-9]+$/, "Enter a whole number of days, like 2.")
     .refine(
       (value) => Number(value) >= 1 && Number(value) <= 365,
-      "Enter from 1 to 365 days.",
+      "Enter 1 to 365 days. Use 1 for anything shorter.",
     ),
   message: z
     .string()

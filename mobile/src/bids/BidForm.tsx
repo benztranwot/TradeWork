@@ -63,6 +63,7 @@ export function BidForm({ jobId }: { jobId: string }) {
       <FormTextField
         control={control}
         inputMode="numeric"
+        hint="Use 1 for anything up to a day."
         label="Days to finish"
         name="estimatedDays"
       />

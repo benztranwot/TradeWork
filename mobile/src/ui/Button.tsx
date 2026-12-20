@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
-import { colors } from "./theme";
+import { colors, radius, spacing } from "./theme";
 
 type ButtonProps = {
   label: string;
@@ -40,13 +40,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.primary,
     borderColor: colors.primary,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
+    justifyContent: "center",
+    minHeight: 48,
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: spacing.sm,
   },
   secondary: { backgroundColor: colors.surface },
   dimmed: { opacity: 0.6 },
-  label: { color: "#ffffff", fontSize: 16, fontWeight: "600" },
+  label: { color: colors.surface, fontSize: 16, fontWeight: "600" },
   secondaryLabel: { color: colors.primary },
 });

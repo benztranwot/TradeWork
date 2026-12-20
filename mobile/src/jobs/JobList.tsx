@@ -1,10 +1,12 @@
 import type { ReactElement } from "react";
-import { FlatList, StyleSheet, Text } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { JobSummary } from "@/api/jobs";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
-import { colors } from "@/ui/theme";
+import { colors, spacing, typography } from "@/ui/theme";
+import { useIsWide } from "@/ui/useIsWide";
 
 import { JobCard } from "./JobCard";
 import type { useMyJobs } from "./queries";
@@ -13,13 +15,21 @@ type JobListProps = {
   query: ReturnType<typeof useMyJobs>;
   header: ReactElement;
   emptyText: string;
+  showStatus?: boolean;
 };
 
 function uniqueJobs(jobs: JobSummary[]) {
   return [...new Map(jobs.map((job) => [job.id, job])).values()];
 }
 
-export function JobList({ query, header, emptyText }: JobListProps) {
+export function JobList({
+  query,
+  header,
+  emptyText,
+  showStatus = false,
+}: JobListProps) {
+  const insets = useSafeAreaInsets();
+  const columns = useIsWide() ? 2 : 1;
   const jobs = uniqueJobs(
     query.data?.pages.flatMap((page) => page.items) ?? [],
   );
@@ -48,33 +58,44 @@ export function JobList({ query, header, emptyText }: JobListProps) {
 
   return (
     <FlatList
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        { paddingBottom: insets.bottom + spacing.sm },
+      ]}
       data={jobs}
+      key={columns}
       keyExtractor={(job) => job.id}
       ListFooterComponent={renderFooter()}
-      ListHeaderComponent={header}
+      ListHeaderComponent={<View style={styles.header}>{header}</View>}
+      numColumns={columns}
       onEndReached={loadMore}
       onRefresh={() => void query.refetch()}
       refreshing={query.isRefetching}
-      renderItem={({ item }) => <JobCard job={item} />}
+      renderItem={({ item }) => (
+        <View style={[styles.item, { width: `${100 / columns}%` }]}>
+          <JobCard job={item} showStatus={showStatus} />
+        </View>
+      )}
       style={styles.list}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  list: { backgroundColor: colors.surface },
+  list: { backgroundColor: colors.background },
   content: {
     alignSelf: "center",
-    gap: 12,
-    maxWidth: 720,
-    padding: 24,
+    maxWidth: 1040,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.md,
     width: "100%",
   },
+  header: { padding: spacing.sm },
+  item: { padding: spacing.sm },
   empty: {
+    ...typography.body,
     color: colors.muted,
-    fontSize: 16,
-    padding: 24,
+    padding: spacing.lg,
     textAlign: "center",
   },
 });

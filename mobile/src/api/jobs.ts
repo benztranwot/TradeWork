@@ -30,10 +30,14 @@ const jobPageSchema = z.object({
 export const dollarsSchema = z
   .string()
   .trim()
-  .regex(/^[0-9]+$/, "Enter whole dollars, like 250.")
+  .regex(
+    /^\$?\s*([0-9]+|[0-9]{1,3}(,[0-9]{3})+)(\.00?)?$/,
+    "Enter whole dollars without cents, like 250 or $1,200.",
+  )
+  .transform((value) => value.replace(/\..*$/, "").replace(/[^0-9]/g, ""))
   .refine(
     (value) => Number(value) >= 1 && Number(value) <= 1_000_000,
-    "Enter an amount from 1 to 1,000,000.",
+    "Enter an amount from $1 to $1,000,000.",
   );
 
 export const postJobSchema = z
@@ -56,10 +60,16 @@ export const postJobSchema = z
       .trim()
       .regex(/^[0-9]{5}$/, "Enter a 5-digit ZIP code."),
   })
-  .refine((job) => Number(job.budgetMax) >= Number(job.budgetMin), {
-    message: "The maximum can't be lower than the minimum.",
-    path: ["budgetMax"],
-  });
+  .refine(
+    ({ budgetMin, budgetMax }) =>
+      !dollarsSchema.safeParse(budgetMin).success ||
+      !dollarsSchema.safeParse(budgetMax).success ||
+      Number(budgetMax) >= Number(budgetMin),
+    {
+      message: "The maximum can't be lower than the minimum.",
+      path: ["budgetMax"],
+    },
+  );
 
 export type Trade = z.infer<typeof tradeSchema>;
 export type JobSummary = z.infer<typeof jobSummarySchema>;

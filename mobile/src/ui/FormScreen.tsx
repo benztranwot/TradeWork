@@ -1,41 +1,66 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Form, type FormProps } from "./Form";
-import { colors } from "./theme";
+import { colors, radius, spacing, typography } from "./theme";
 
 type FormScreenProps = FormProps & {
   title: string;
   footer: ReactNode;
+  intro?: ReactNode;
 };
 
-export function FormScreen({ title, footer, ...formProps }: FormScreenProps) {
+export function FormScreen({
+  title,
+  footer,
+  intro,
+  ...formProps
+}: FormScreenProps) {
+  const insets = useSafeAreaInsets();
+
   return (
     <ScrollView
       automaticallyAdjustKeyboardInsets
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingBottom: insets.bottom + spacing.lg,
+          paddingTop: (intro ? insets.top : 0) + spacing.lg,
+        },
+      ]}
       keyboardShouldPersistTaps="handled"
       style={styles.screen}
     >
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-      <Form {...formProps} />
-      {formProps.isSubmitting ? null : footer}
+      {intro}
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={typography.heading}>
+          {title}
+        </Text>
+        <Form {...formProps} />
+        {formProps.isSubmitting ? null : footer}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.surface },
+  screen: { backgroundColor: colors.background },
   content: {
     alignSelf: "center",
     flexGrow: 1,
-    gap: 16,
+    gap: spacing.lg,
     justifyContent: "center",
-    maxWidth: 420,
-    padding: 24,
+    maxWidth: 480,
+    paddingHorizontal: spacing.md,
     width: "100%",
   },
-  title: { color: colors.text, fontSize: 28, fontWeight: "700" },
+  card: {
+    backgroundColor: colors.surface,
+    borderColor: colors.divider,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
 });

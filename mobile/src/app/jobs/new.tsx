@@ -85,6 +85,7 @@ export default function PostJobScreen() {
       <FormTextField
         control={control}
         inputMode="numeric"
+        hint="A rough guess is fine."
         label="Minimum budget ($)"
         name="budgetMin"
       />
