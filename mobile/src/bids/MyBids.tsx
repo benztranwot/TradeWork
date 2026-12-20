@@ -28,7 +28,7 @@ export function MyBids() {
           />
           <Text style={typography.subheading}>{bid.jobTitle}</Text>
           <Text style={styles.offer}>
-            Your bid: {formatDollars(bid.amount)} ·{" "}
+            Your bid: {formatDollars(bid.amount)} · Takes{" "}
             {formatDays(bid.estimatedDays)}
           </Text>
           <Text style={typography.small}>

@@ -1,7 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
-import { StyleSheet } from "react-native";
 
 import { signUpSchema, type SignUpInput } from "@/api/auth";
 import { describeError } from "@/api/client";
@@ -10,7 +8,7 @@ import { AuthIntro } from "@/auth/AuthIntro";
 import { FormScreen } from "@/ui/FormScreen";
 import { FormTextField } from "@/ui/FormTextField";
 import { RolePicker } from "@/ui/RolePicker";
-import { colors } from "@/ui/theme";
+import { TextLink } from "@/ui/TextLink";
 import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 export default function SignUpScreen() {
@@ -34,9 +32,9 @@ export default function SignUpScreen() {
     <FormScreen
       error={formState.errors.root?.message}
       footer={
-        <Link href="/sign-in" replace style={styles.link}>
+        <TextLink href="/sign-in" replace>
           Already have an account? Sign in
-        </Link>
+        </TextLink>
       }
       intro={<AuthIntro />}
       isSubmitting={formState.isSubmitting}
@@ -50,6 +48,7 @@ export default function SignUpScreen() {
         render={({ field, fieldState }) => (
           <RolePicker
             error={fieldState.error?.message}
+            focusRef={field.ref}
             onChange={field.onChange}
             value={field.value}
           />
@@ -80,7 +79,3 @@ export default function SignUpScreen() {
     </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  link: { color: colors.primary, fontSize: 16 },
-});

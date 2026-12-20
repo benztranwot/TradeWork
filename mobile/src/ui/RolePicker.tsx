@@ -1,8 +1,10 @@
+import type { ComponentRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Role } from "@/api/auth";
 
 import { colors, radius, spacing, typography } from "./theme";
+import { useRadioGroup } from "./useRadioGroup";
 
 const options: { value: Role; label: string }[] = [
   { value: "Client", label: "I need work done" },
@@ -13,9 +15,22 @@ type RolePickerProps = {
   value: Role | undefined;
   onChange: (role: Role) => void;
   error?: string;
+  focusRef?: (radio: ComponentRef<typeof View> | null) => void;
 };
 
-export function RolePicker({ value, onChange, error }: RolePickerProps) {
+export function RolePicker({
+  value,
+  onChange,
+  error,
+  focusRef,
+}: RolePickerProps) {
+  const getRadioProps = useRadioGroup(
+    options.map((option) => option.value),
+    value,
+    onChange,
+    focusRef,
+  );
+
   return (
     <View style={styles.container}>
       <Text style={typography.label}>What brings you here?</Text>
@@ -24,20 +39,18 @@ export function RolePicker({ value, onChange, error }: RolePickerProps) {
         accessibilityRole="radiogroup"
         style={styles.row}
       >
-        {options.map((option) => {
-          const isSelected = option.value === value;
-          return (
-            <Pressable
-              accessibilityRole="radio"
-              aria-checked={isSelected}
-              key={option.value}
-              onPress={() => onChange(option.value)}
-              style={[styles.option, isSelected && styles.optionSelected]}
-            >
-              <Text style={styles.optionText}>{option.label}</Text>
-            </Pressable>
-          );
-        })}
+        {options.map((option, index) => (
+          <Pressable
+            {...getRadioProps(index)}
+            key={option.value}
+            style={[
+              styles.option,
+              option.value === value && styles.optionSelected,
+            ]}
+          >
+            <Text style={styles.optionText}>{option.label}</Text>
+          </Pressable>
+        ))}
       </View>
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>

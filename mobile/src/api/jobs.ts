@@ -32,7 +32,7 @@ export const dollarsSchema = z
   .trim()
   .regex(
     /^\$?\s*([0-9]+|[0-9]{1,3}(,[0-9]{3})+)(\.00?)?$/,
-    "Enter whole dollars without cents, like 250 or $1,200.",
+    "Enter one amount in whole dollars, like 250 or $1,200.",
   )
   .transform((value) => value.replace(/\..*$/, "").replace(/[^0-9]/g, ""))
   .refine(

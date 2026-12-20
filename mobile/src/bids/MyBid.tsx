@@ -61,7 +61,7 @@ export function MyBid({ job }: { job: JobDetails }) {
       <Text accessibilityRole="header" style={typography.heading}>
         Place a bid
       </Text>
-      <BidForm jobId={job.id} />
+      <BidForm job={job} />
     </>
   ) : null;
 }

@@ -4,28 +4,38 @@ import { useForm } from "react-hook-form";
 
 import { placeBid, placeBidSchema, type PlaceBidInput } from "@/api/bids";
 import { ApiError, describeError } from "@/api/client";
+import type { JobDetails } from "@/api/jobs";
 import { queryClient } from "@/api/queryClient";
 import { useIdempotencyKey } from "@/api/useIdempotencyKey";
 import { useAccessToken } from "@/auth/AuthContext";
+import { formatBudget } from "@/jobs/format";
+import { deleteDraft, readDraft, useSaveDraft } from "@/ui/drafts";
 import { Form } from "@/ui/Form";
 import { FormTextField } from "@/ui/FormTextField";
 import { useSubmitOnce } from "@/ui/useSubmitOnce";
 
 import { bidsKey } from "./queries";
 
-export function BidForm({ jobId }: { jobId: string }) {
+export function BidForm({ job }: { job: JobDetails }) {
+  const jobId = job.id;
   const accessToken = useAccessToken();
   const getIdempotencyKey = useIdempotencyKey();
-  const { control, formState, handleSubmit, setError } = useForm<PlaceBidInput>(
-    {
-      resolver: zodResolver(placeBidSchema),
-      defaultValues: { amount: "", estimatedDays: "", message: "" },
+  const draftKey = `bid-${jobId}`;
+  const form = useForm<PlaceBidInput>({
+    resolver: zodResolver(placeBidSchema),
+    defaultValues: readDraft<PlaceBidInput>(draftKey) ?? {
+      amount: "",
+      estimatedDays: "",
+      message: "",
     },
-  );
+  });
+  const { control, formState, handleSubmit, setError } = form;
+  useSaveDraft(draftKey, form);
 
   const { mutateAsync } = useMutation({
     mutationFn: (input: PlaceBidInput) =>
       placeBid(accessToken, jobId, input, getIdempotencyKey),
+    onSuccess: () => deleteDraft(draftKey),
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
         void queryClient.invalidateQueries({ queryKey: bidsKey(jobId) });
@@ -56,6 +66,7 @@ export function BidForm({ jobId }: { jobId: string }) {
     >
       <FormTextField
         control={control}
+        hint={`The client's budget is ${formatBudget(job)}.`}
         inputMode="numeric"
         label="Your price ($)"
         name="amount"

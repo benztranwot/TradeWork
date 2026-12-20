@@ -23,7 +23,7 @@ export function BidCard({ bid, title, status, children }: BidCardProps) {
         <Text style={typography.heading}>{formatDollars(bid.amount)}</Text>
       </View>
       <Text style={typography.small}>
-        {formatDays(bid.estimatedDays)} · Sent {formatDate(bid.createdAt)}
+        Takes {formatDays(bid.estimatedDays)} · Sent {formatDate(bid.createdAt)}
       </Text>
       <Text style={typography.body}>{bid.message}</Text>
       {children}
