@@ -10,12 +10,7 @@ import { typography } from "@/ui/theme";
 import { BidCard } from "./BidCard";
 import { BidForm } from "./BidForm";
 import { useBids } from "./queries";
-
-const statusTexts: Record<Bid["status"], string> = {
-  Pending: "Waiting for the client",
-  Accepted: "Won",
-  Declined: "Not chosen",
-};
+import { proStatusTexts } from "./status";
 
 const notices: Record<Bid["status"], { title: string; text: string }> = {
   Pending: {
@@ -28,7 +23,7 @@ const notices: Record<Bid["status"], { title: string; text: string }> = {
   },
   Declined: {
     title: "The client chose another bid",
-    text: "Go back to the open jobs to find your next one.",
+    text: "Look through the open jobs to find your next one.",
   },
 };
 
@@ -52,7 +47,11 @@ export function MyBid({ job }: { job: JobDetails }) {
           {...notices[bid.status]}
           tone={bid.status === "Accepted" ? "success" : "info"}
         />
-        <BidCard bid={bid} status={statusTexts[bid.status]} title="Your bid" />
+        <BidCard
+          bid={bid}
+          status={proStatusTexts[bid.status]}
+          title="Your bid"
+        />
       </>
     );
   }

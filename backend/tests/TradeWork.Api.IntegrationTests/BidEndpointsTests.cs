@@ -122,6 +122,69 @@ public class BidEndpointsTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Mine_ListsOwnBidsWonThenWaitingThenDeclined()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        var otherPro = await factory.CreateSignedInClientAsync("Pro");
+        var wonJobId = await PostJobAsync(client, "Won");
+        var lostJobId = await PostJobAsync(client, "Lost");
+        var olderJobId = await PostJobAsync(client, "Waiting, older");
+        var newerJobId = await PostJobAsync(client, "Waiting, newer");
+        var otherJobId = await PostJobAsync(client, "Someone else's bid");
+        var winningBidId = await AddBidAsync(pro, wonJobId);
+        await AddBidAsync(pro, olderJobId);
+        await AddBidAsync(pro, newerJobId);
+        await AddBidAsync(pro, lostJobId);
+        await AddBidAsync(otherPro, otherJobId);
+        await AcceptAsync(client, wonJobId, winningBidId);
+        await AcceptAsync(client, lostJobId, await AddBidAsync(otherPro, lostJobId));
+
+        var page = await pro.GetFromJsonAsync<JsonElement>("/api/v1/bids/mine");
+
+        var bids = page.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(["Won", "Waiting, newer", "Waiting, older", "Lost"], JobTitles(page));
+        Assert.Equal(["Accepted", "Pending", "Pending", "Declined"], Statuses(bids));
+        Assert.Equal(wonJobId, bids[0].GetProperty("jobId").GetGuid());
+        Assert.Equal("Plumber", bids[0].GetProperty("tradeName").GetString());
+        Assert.Equal(150, bids[0].GetProperty("amount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Mine_ReturnsEveryBidOnceAcrossPages()
+    {
+        var client = await factory.CreateSignedInClientAsync("Client");
+        var pro = await factory.CreateSignedInClientAsync("Pro");
+        for (var number = 1; number <= 21; number++)
+        {
+            await AddBidAsync(pro, await PostJobAsync(client, $"Job {number}"));
+        }
+
+        var first = await pro.GetFromJsonAsync<JsonElement>("/api/v1/bids/mine");
+        var second = await pro.GetFromJsonAsync<JsonElement>("/api/v1/bids/mine?page=2");
+
+        Assert.Equal(20, JobTitles(first).Count);
+        Assert.Equal(2, first.GetProperty("nextPage").GetInt32());
+        Assert.Equal(["Job 1"], JobTitles(second));
+        Assert.Equal(JsonValueKind.Null, second.GetProperty("nextPage").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("Client", "/api/v1/bids/mine", HttpStatusCode.Forbidden)]
+    [InlineData(null, "/api/v1/bids/mine", HttpStatusCode.Unauthorized)]
+    [InlineData("Pro", "/api/v1/bids/mine?page=0", HttpStatusCode.BadRequest)]
+    public async Task Mine_RejectsWrongRoleOrPage(string? role, string url, HttpStatusCode expected)
+    {
+        var client = role is null
+            ? factory.CreateClient()
+            : await factory.CreateSignedInClientAsync(role);
+
+        var response = await client.GetAsync(url);
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Accept_AwardsJobAndDeclinesOtherBids()
     {
         var client = await factory.CreateSignedInClientAsync("Client");
@@ -246,14 +309,14 @@ public class BidEndpointsTests(ApiFactory factory)
         }
     }
 
-    private static async Task<Guid> PostJobAsync(HttpClient client)
+    private static async Task<Guid> PostJobAsync(HttpClient client, string title = "Fix a tap")
     {
         var response = await client.PostAsJsonAsync(
             "/api/v1/jobs",
             new
             {
                 tradeId = 3,
-                title = "Fix a tap",
+                title,
                 description = "The kitchen tap drips all night.",
                 budgetMin = 100,
                 budgetMax = 200,
@@ -303,6 +366,12 @@ public class BidEndpointsTests(ApiFactory factory)
 
     private static IEnumerable<int> Amounts(List<JsonElement> bids) =>
         bids.Select(bid => bid.GetProperty("amount").GetInt32());
+
+    private static List<string?> JobTitles(JsonElement page) =>
+        page.GetProperty("items")
+            .EnumerateArray()
+            .Select(bid => bid.GetProperty("jobTitle").GetString())
+            .ToList();
 
     private static IEnumerable<string?> Statuses(List<JsonElement> bids) =>
         bids.Select(bid => bid.GetProperty("status").GetString());

@@ -2,37 +2,47 @@ import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Button } from "@/ui/Button";
+import { PagedList } from "@/ui/PagedList";
+import { ScreenHeader } from "@/ui/ScreenHeader";
 import { spacing, typography } from "@/ui/theme";
+import { useRefetchOnReturn } from "@/ui/useRefetchOnReturn";
 
-import { JobList } from "./JobList";
+import { formatBidCount } from "./format";
+import { JobCard } from "./JobCard";
+import { JobStatus } from "./JobStatus";
 import { useMyJobs } from "./queries";
 
 export function MyJobs() {
   const jobs = useMyJobs();
+  useRefetchOnReturn(jobs.refetch);
 
   return (
-    <JobList
+    <PagedList
       emptyText="You haven't posted any jobs yet."
       header={
-        <View style={styles.header}>
-          <Text accessibilityRole="header" style={typography.title}>
-            My jobs
-          </Text>
+        <ScreenHeader title="My jobs">
           <Button label="Post a job" onPress={() => router.push("/jobs/new")} />
-        </View>
+        </ScreenHeader>
       }
       query={jobs}
-      showStatus
+      renderItem={(job) => (
+        <JobCard job={job}>
+          <View style={styles.statusRow}>
+            <JobStatus status={job.status} />
+            <Text style={typography.label}>{formatBidCount(job.bidCount)}</Text>
+          </View>
+        </JobCard>
+      )}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
+  statusRow: {
     alignItems: "center",
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.md,
+    gap: spacing.sm,
     justifyContent: "space-between",
   },
 });

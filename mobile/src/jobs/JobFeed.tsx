@@ -1,9 +1,13 @@
+import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { spacing, typography } from "@/ui/theme";
+import { Button } from "@/ui/Button";
+import { PagedList } from "@/ui/PagedList";
+import { ScreenHeader } from "@/ui/ScreenHeader";
+import { spacing } from "@/ui/theme";
 
-import { JobList } from "./JobList";
+import { JobCard } from "./JobCard";
 import { useJobFeed, useTrades } from "./queries";
 import { TradePicker } from "./TradePicker";
 
@@ -15,7 +19,7 @@ export function JobFeed() {
     trades.isSuccess || (trades.isError && !jobs.isLoadingError);
 
   return (
-    <JobList
+    <PagedList
       emptyText={
         tradeId === undefined
           ? "There are no open jobs right now."
@@ -23,15 +27,20 @@ export function JobFeed() {
       }
       header={
         <View style={styles.header}>
-          <Text accessibilityRole="header" style={typography.title}>
-            Open jobs
-          </Text>
+          <ScreenHeader title="Open jobs">
+            <Button
+              label="My bids"
+              onPress={() => router.push("/bids")}
+              variant="secondary"
+            />
+          </ScreenHeader>
           {showFilter ? (
             <TradePicker includeAll onChange={setTradeId} value={tradeId} />
           ) : null}
         </View>
       }
       query={jobs}
+      renderItem={(job) => <JobCard job={job} />}
     />
   );
 }

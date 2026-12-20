@@ -30,6 +30,9 @@ function RootNavigator() {
       <Stack.Protected guard={session?.user.role === "Client"}>
         <Stack.Screen name="jobs/new" />
       </Stack.Protected>
+      <Stack.Protected guard={session?.user.role === "Pro"}>
+        <Stack.Screen name="bids" />
+      </Stack.Protected>
       <Stack.Protected guard={session === null}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="sign-up" options={{ headerShown: false }} />

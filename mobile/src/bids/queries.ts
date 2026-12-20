@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { getBids } from "@/api/bids";
+import { getBids, getMyBids } from "@/api/bids";
 import { useAccessToken } from "@/auth/AuthContext";
 import { jobsKey } from "@/jobs/queries";
 
@@ -14,6 +14,19 @@ export function useBids(jobId: string) {
   return useQuery({
     queryKey: bidsKey(jobId),
     queryFn: ({ signal }) => getBids(accessToken, jobId, signal),
+    enabled: accessToken !== "",
+  });
+}
+
+export function useMyBids() {
+  const accessToken = useAccessToken();
+
+  return useInfiniteQuery({
+    queryKey: [...jobsKey, "my-bids"],
+    queryFn: ({ pageParam, signal }) =>
+      getMyBids(accessToken, pageParam, signal),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: accessToken !== "",
   });
 }

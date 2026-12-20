@@ -2,8 +2,10 @@ using Dapper;
 using Npgsql;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Idempotency;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Bids;
 using TradeWork.Infrastructure.Idempotency;
+using TradeWork.Infrastructure.Paging;
 
 namespace TradeWork.Infrastructure.Bids;
 
@@ -67,6 +69,31 @@ public sealed class BidRepository(NpgsqlDataSource dataSource) : IBidRepository
         );
 
         return bids.AsList();
+    }
+
+    public Task<Page<ProBidSummary>> ListByProAsync(
+        Guid proId,
+        int page,
+        CancellationToken cancellationToken
+    )
+    {
+        const string sql = """
+            SELECT b.id, b.job_id AS JobId, j.title AS JobTitle, t.name AS TradeName, j.zip,
+                   b.amount, b.estimated_days AS EstimatedDays, b.status, b.created_at AS CreatedAt
+            FROM bids b
+            JOIN jobs j ON j.id = b.job_id
+            JOIN trades t ON t.id = j.trade_id
+            WHERE b.pro_id = @ProId
+            ORDER BY array_position(ARRAY['Accepted', 'Pending', 'Declined'], b.status),
+                     b.created_at DESC, b.id DESC
+            """;
+
+        return dataSource.QueryPageAsync<ProBidSummary>(
+            sql,
+            new { ProId = proId },
+            page,
+            cancellationToken
+        );
     }
 
     public async Task<BidDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken)

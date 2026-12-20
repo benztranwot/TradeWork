@@ -2,15 +2,15 @@ using Dapper;
 using Npgsql;
 using TradeWork.Application.Idempotency;
 using TradeWork.Application.Jobs;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Jobs;
 using TradeWork.Infrastructure.Idempotency;
+using TradeWork.Infrastructure.Paging;
 
 namespace TradeWork.Infrastructure.Jobs;
 
 public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
 {
-    private const int PageSize = 20;
-
     private const string SummaryColumns = """
         j.id, j.title, j.trade_id AS TradeId, t.name AS TradeName, j.budget_min AS BudgetMin,
         j.budget_max AS BudgetMax, j.zip, j.status, j.created_at AS CreatedAt
@@ -66,56 +66,49 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
         );
     }
 
-    public Task<JobPage> ListByClientAsync(
+    public Task<Page<ClientJobSummary>> ListByClientAsync(
         Guid clientId,
-        int page,
-        CancellationToken cancellationToken
-    ) => ListAsync("j.client_id = @ClientId", new { ClientId = clientId }, page, cancellationToken);
-
-    public Task<JobPage> ListOpenAsync(
-        short? tradeId,
-        int page,
-        CancellationToken cancellationToken
-    ) =>
-        tradeId is null
-            ? ListAsync("j.status = 'Open'", new { }, page, cancellationToken)
-            : ListAsync(
-                "j.status = 'Open' AND j.trade_id = @TradeId",
-                new { TradeId = tradeId },
-                page,
-                cancellationToken
-            );
-
-    private async Task<JobPage> ListAsync(
-        string filter,
-        object filterValues,
         int page,
         CancellationToken cancellationToken
     )
     {
+        const string sql = $"""
+            SELECT {SummaryColumns},
+                   (SELECT count(*)::int FROM bids b WHERE b.job_id = j.id) AS BidCount
+            FROM jobs j
+            JOIN trades t ON t.id = j.trade_id
+            WHERE j.client_id = @ClientId
+            ORDER BY j.created_at DESC, j.id DESC
+            """;
+
+        return dataSource.QueryPageAsync<ClientJobSummary>(
+            sql,
+            new { ClientId = clientId },
+            page,
+            cancellationToken
+        );
+    }
+
+    public Task<Page<JobSummary>> ListOpenAsync(
+        short? tradeId,
+        int page,
+        CancellationToken cancellationToken
+    )
+    {
+        var tradeFilter = tradeId is null ? "" : "AND j.trade_id = @TradeId";
         var sql = $"""
             SELECT {SummaryColumns}
             FROM jobs j
             JOIN trades t ON t.id = j.trade_id
-            WHERE {filter}
+            WHERE j.status = 'Open' {tradeFilter}
             ORDER BY j.created_at DESC, j.id DESC
-            LIMIT @Limit OFFSET @Offset
             """;
 
-        var parameters = new DynamicParameters(filterValues);
-        parameters.Add("Limit", PageSize + 1);
-        parameters.Add("Offset", (page - 1) * PageSize);
-
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-
-        var rows = (
-            await connection.QueryAsync<JobSummary>(
-                new CommandDefinition(sql, parameters, cancellationToken: cancellationToken)
-            )
-        ).AsList();
-
-        return rows.Count > PageSize
-            ? new JobPage(rows.GetRange(0, PageSize), page + 1)
-            : new JobPage(rows, null);
+        return dataSource.QueryPageAsync<JobSummary>(
+            sql,
+            new { TradeId = tradeId },
+            page,
+            cancellationToken
+        );
     }
 }

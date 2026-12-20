@@ -1,38 +1,44 @@
-import type { ReactElement } from "react";
+import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { useState, type ReactElement } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { JobSummary } from "@/api/jobs";
-import { Loading } from "@/ui/Loading";
-import { LoadError } from "@/ui/LoadError";
-import { colors, spacing, typography } from "@/ui/theme";
-import { useIsWide } from "@/ui/useIsWide";
+import type { Page } from "@/api/page";
 
-import { JobCard } from "./JobCard";
-import type { useMyJobs } from "./queries";
+import { Loading } from "./Loading";
+import { LoadError } from "./LoadError";
+import { colors, spacing, typography } from "./theme";
+import { useIsWide } from "./useIsWide";
 
-type JobListProps = {
-  query: ReturnType<typeof useMyJobs>;
+type PagedListProps<T> = {
+  query: UseInfiniteQueryResult<InfiniteData<Page<T>>>;
   header: ReactElement;
   emptyText: string;
-  showStatus?: boolean;
+  renderItem: (item: T) => ReactElement;
 };
 
-function uniqueJobs(jobs: JobSummary[]) {
-  return [...new Map(jobs.map((job) => [job.id, job])).values()];
+function uniqueById<T extends { id: string }>(items: T[]) {
+  return [...new Map(items.map((item) => [item.id, item])).values()];
 }
 
-export function JobList({
+export function PagedList<T extends { id: string }>({
   query,
   header,
   emptyText,
-  showStatus = false,
-}: JobListProps) {
+  renderItem,
+}: PagedListProps<T>) {
   const insets = useSafeAreaInsets();
   const columns = useIsWide() ? 2 : 1;
-  const jobs = uniqueJobs(
+  const [isPulled, setIsPulled] = useState(false);
+  const items = uniqueById(
     query.data?.pages.flatMap((page) => page.items) ?? [],
   );
+
+  const refresh = async () => {
+    setIsPulled(true);
+    await query.refetch();
+    setIsPulled(false);
+  };
 
   const loadMore = () => {
     if (query.hasNextPage && !query.isFetching && !query.isError) {
@@ -51,7 +57,7 @@ export function JobList({
     if (query.isError) {
       return <LoadError error={query.error} onRetry={retry} />;
     }
-    return jobs.length === 0 ? (
+    return items.length === 0 ? (
       <Text style={styles.empty}>{emptyText}</Text>
     ) : undefined;
   };
@@ -62,18 +68,18 @@ export function JobList({
         styles.content,
         { paddingBottom: insets.bottom + spacing.sm },
       ]}
-      data={jobs}
+      data={items}
       key={columns}
-      keyExtractor={(job) => job.id}
+      keyExtractor={(item) => item.id}
       ListFooterComponent={renderFooter()}
       ListHeaderComponent={<View style={styles.header}>{header}</View>}
       numColumns={columns}
       onEndReached={loadMore}
-      onRefresh={() => void query.refetch()}
-      refreshing={query.isRefetching}
+      onRefresh={() => void refresh()}
+      refreshing={isPulled}
       renderItem={({ item }) => (
         <View style={[styles.item, { width: `${100 / columns}%` }]}>
-          <JobCard job={item} showStatus={showStatus} />
+          {renderItem(item)}
         </View>
       )}
       style={styles.list}

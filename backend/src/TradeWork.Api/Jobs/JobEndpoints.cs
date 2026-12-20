@@ -3,8 +3,10 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Idempotency;
+using TradeWork.Api.Paging;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Jobs;
 using TradeWork.Domain.Users;
 
@@ -12,8 +14,6 @@ namespace TradeWork.Api.Jobs;
 
 public static class JobEndpoints
 {
-    private const int MaxPage = 10_000;
-
     public static void MapJobEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/v1/jobs").RequireAuthorization();
@@ -56,18 +56,18 @@ public static class JobEndpoints
         };
     }
 
-    private static Task<JobPage> ListMineAsync(
+    private static Task<Page<ClientJobSummary>> ListMineAsync(
         ClaimsPrincipal principal,
         IJobRepository jobs,
         CancellationToken cancellationToken,
-        [Range(1, MaxPage)] int page = 1
+        [Range(1, PageLimits.MaxPage)] int page = 1
     ) => jobs.ListByClientAsync(principal.GetUserId(), page, cancellationToken);
 
-    private static Task<JobPage> ListFeedAsync(
+    private static Task<Page<JobSummary>> ListFeedAsync(
         IJobRepository jobs,
         CancellationToken cancellationToken,
         short? tradeId = null,
-        [Range(1, MaxPage)] int page = 1
+        [Range(1, PageLimits.MaxPage)] int page = 1
     ) => jobs.ListOpenAsync(tradeId, page, cancellationToken);
 
     private static async Task<IResult> GetAsync(

@@ -6,11 +6,7 @@ import { formatDate, formatDays, formatDollars } from "@/jobs/format";
 import { StatusBadge } from "@/ui/StatusBadge";
 import { colors, radius, spacing, typography } from "@/ui/theme";
 
-const tones = {
-  Pending: "warning",
-  Accepted: "success",
-  Declined: "neutral",
-} as const;
+import { bidTones } from "./status";
 
 type BidCardProps = PropsWithChildren<{
   bid: Bid;
@@ -21,7 +17,7 @@ type BidCardProps = PropsWithChildren<{
 export function BidCard({ bid, title, status, children }: BidCardProps) {
   return (
     <View style={[styles.card, bid.status === "Accepted" && styles.accepted]}>
-      <StatusBadge label={status} tone={tones[bid.status]} />
+      <StatusBadge label={status} tone={bidTones[bid.status]} />
       <View style={styles.row}>
         <Text style={styles.title}>{title}</Text>
         <Text style={typography.heading}>{formatDollars(bid.amount)}</Text>

@@ -1,4 +1,5 @@
 using TradeWork.Application.Idempotency;
+using TradeWork.Application.Paging;
 using TradeWork.Domain.Jobs;
 
 namespace TradeWork.Application.Jobs;
@@ -9,7 +10,15 @@ public interface IJobRepository
 
     Task<JobDetails?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<JobPage> ListByClientAsync(Guid clientId, int page, CancellationToken cancellationToken);
+    Task<Page<ClientJobSummary>> ListByClientAsync(
+        Guid clientId,
+        int page,
+        CancellationToken cancellationToken
+    );
 
-    Task<JobPage> ListOpenAsync(short? tradeId, int page, CancellationToken cancellationToken);
+    Task<Page<JobSummary>> ListOpenAsync(
+        short? tradeId,
+        int page,
+        CancellationToken cancellationToken
+    );
 }
