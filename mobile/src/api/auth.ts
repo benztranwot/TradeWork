@@ -37,7 +37,7 @@ export const signUpSchema = z.object({
     .string()
     .min(12, "Use at least 12 characters.")
     .max(128, "Use 128 characters or fewer."),
-  role: roleSchema,
+  role: z.enum(roleSchema.options, "Choose one to continue."),
 });
 
 export type Role = z.infer<typeof roleSchema>;

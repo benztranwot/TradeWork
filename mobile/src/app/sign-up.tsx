@@ -17,7 +17,7 @@ export default function SignUpScreen() {
   const { signUp } = useAuth();
   const { control, formState, handleSubmit, setError } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { displayName: "", email: "", password: "", role: "Client" },
+    defaultValues: { displayName: "", email: "", password: "" },
   });
 
   const submit = useSubmitOnce(
@@ -47,8 +47,12 @@ export default function SignUpScreen() {
       <Controller
         control={control}
         name="role"
-        render={({ field }) => (
-          <RolePicker onChange={field.onChange} value={field.value} />
+        render={({ field, fieldState }) => (
+          <RolePicker
+            error={fieldState.error?.message}
+            onChange={field.onChange}
+            value={field.value}
+          />
         )}
       />
       <FormTextField

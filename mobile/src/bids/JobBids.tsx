@@ -12,10 +12,17 @@ import { jobKey, jobsKey } from "@/jobs/queries";
 import { Button } from "@/ui/Button";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
-import { colors } from "@/ui/theme";
+import { Notice } from "@/ui/Notice";
+import { colors, spacing, typography } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
 import { bidsKey, useBids } from "./queries";
+
+const statusTexts: Record<Bid["status"], string> = {
+  Pending: "Waiting for your answer",
+  Accepted: "Hired",
+  Declined: "Not chosen",
+};
 
 export function JobBids({ job }: { job: JobDetails }) {
   const accessToken = useAccessToken();
@@ -59,19 +66,34 @@ export function JobBids({ job }: { job: JobDetails }) {
     });
   };
 
+  const acceptedBid = bids.data.find((bid) => bid.status === "Accepted");
+
   return (
     <>
-      <Text accessibilityRole="header" style={styles.title}>
+      {acceptedBid ? (
+        <Notice
+          text="Their bid is accepted, and this job is closed to new bids."
+          title={`You hired ${acceptedBid.proName}`}
+          tone="success"
+        />
+      ) : null}
+      {job.status === "Open" && bids.data.length === 0 ? (
+        <Notice
+          text="Tradespeople can see it now and send you bids. Check back here to compare them."
+          title="Your job is posted"
+        />
+      ) : null}
+      <Text accessibilityRole="header" style={typography.heading}>
         Bids ({bids.data.length})
       </Text>
       {bids.data.length === 0 ? (
-        <Text style={styles.text}>No bids yet. Check back soon.</Text>
+        <Text style={styles.text}>No bids yet.</Text>
       ) : null}
       {bids.data.map((bid) => (
         <BidCard
           bid={bid}
           key={bid.id}
-          status={bid.status}
+          status={statusTexts[bid.status]}
           title={bid.proName}
         >
           {job.status === "Open" && confirmingId !== bid.id ? (
@@ -83,7 +105,7 @@ export function JobBids({ job }: { job: JobDetails }) {
           ) : null}
           {job.status === "Open" && confirmingId === bid.id ? (
             <View style={styles.confirmation}>
-              <Text style={styles.question}>
+              <Text style={typography.body}>
                 Accept {bid.proName}&apos;s bid for {formatDollars(bid.amount)}?
                 Other bids will be declined, and you can&apos;t undo this.
               </Text>
@@ -112,9 +134,7 @@ export function JobBids({ job }: { job: JobDetails }) {
 }
 
 const styles = StyleSheet.create({
-  title: { color: colors.text, fontSize: 22, fontWeight: "700" },
-  text: { color: colors.muted, fontSize: 16 },
-  confirmation: { gap: 12 },
-  question: { color: colors.text, fontSize: 16, lineHeight: 24 },
-  error: { color: colors.error, fontSize: 14 },
+  text: { ...typography.body, color: colors.muted },
+  confirmation: { gap: spacing.sm },
+  error: { ...typography.small, color: colors.error },
 });
