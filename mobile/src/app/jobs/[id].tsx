@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/AuthContext";
@@ -10,9 +10,12 @@ import { JobStatus } from "@/jobs/JobStatus";
 import { useJob } from "@/jobs/queries";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { pageWidth, radius, readingWidth, spacing } from "@/ui/theme";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 export default function JobScreen() {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
@@ -44,7 +47,9 @@ export default function JobScreen() {
               {job.data.tradeName} · {job.data.zip} · Posted{" "}
               {formatDate(job.data.createdAt)}
             </Text>
-            <Text style={typography.body}>{job.data.description}</Text>
+            <Text style={[typography.body, styles.description]}>
+              {job.data.description}
+            </Text>
           </View>
           {session?.user.role === "Client" ? (
             <JobBids job={job.data} />
@@ -57,12 +62,12 @@ export default function JobScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   screen: { backgroundColor: colors.background },
   content: {
     alignSelf: "center",
     gap: spacing.md,
-    maxWidth: 720,
+    maxWidth: pageWidth,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.lg,
     width: "100%",
@@ -75,4 +80,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
   },
-});
+  description: { maxWidth: readingWidth },
+}));

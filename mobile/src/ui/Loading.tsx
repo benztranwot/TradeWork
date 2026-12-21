@@ -1,9 +1,11 @@
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
-import { colors } from "./theme";
 import { useIsSlow } from "./useIsSlow";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 
 export function Loading() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const isSlow = useIsSlow(true);
 
   return (
@@ -18,7 +20,7 @@ export function Loading() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   container: { alignItems: "center", gap: 12, padding: 24 },
   text: { color: colors.muted, fontSize: 14, textAlign: "center" },
-});
+}));

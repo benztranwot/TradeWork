@@ -1,17 +1,19 @@
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 
 import { formatDate, formatDays, formatDollars } from "@/jobs/format";
 import { JobLinkCard } from "@/jobs/JobLinkCard";
 import { PagedList } from "@/ui/PagedList";
 import { ScreenHeader } from "@/ui/ScreenHeader";
 import { StatusBadge } from "@/ui/StatusBadge";
-import { typography } from "@/ui/theme";
 import { useRefetchOnReturn } from "@/ui/useRefetchOnReturn";
 
 import { useMyBids } from "./queries";
 import { bidTones, proStatusTexts } from "./status";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 export function MyBids() {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const bids = useMyBids();
   useRefetchOnReturn(bids.refetch);
 
@@ -40,6 +42,6 @@ export function MyBids() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ typography }) => ({
   offer: { ...typography.body, fontWeight: "600" },
-});
+}));

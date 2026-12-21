@@ -1,9 +1,11 @@
 import { Link, router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AccountMenu } from "./AccountMenu";
-import { colors, minTouchSize, spacing } from "./theme";
+import { ColorSchemeToggle } from "./ColorSchemeToggle";
+import { minTouchSize, pageWidth, spacing } from "./theme";
+import { createThemedStyles } from "./ThemeContext";
 
 function goBack() {
   if (router.canGoBack()) {
@@ -14,6 +16,7 @@ function goBack() {
 }
 
 export function TopBar({ showBack }: { showBack: boolean }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
@@ -33,13 +36,14 @@ export function TopBar({ showBack }: { showBack: boolean }) {
           TradeWork
         </Link>
         <View style={styles.spacer} />
+        <ColorSchemeToggle />
         <AccountMenu />
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   bar: {
     backgroundColor: colors.surface,
     borderBottomColor: colors.divider,
@@ -48,9 +52,12 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
+    alignSelf: "center",
     gap: spacing.sm,
+    maxWidth: pageWidth,
     minHeight: 52,
     paddingHorizontal: spacing.md,
+    width: "100%",
   },
   back: {
     alignItems: "center",
@@ -68,4 +75,4 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   spacer: { flexGrow: 1 },
-});
+}));

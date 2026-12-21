@@ -1,13 +1,12 @@
 import { Link, type LinkProps } from "expo-router";
-import { StyleSheet } from "react-native";
-
-import { colors } from "./theme";
+import { createThemedStyles } from "./ThemeContext";
 
 export function TextLink(props: LinkProps) {
+  const styles = useStyles();
   return <Link {...props} style={styles.link} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   link: {
     alignSelf: "flex-start",
     color: colors.primary,
@@ -15,4 +14,4 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     paddingVertical: 10,
   },
-});
+}));

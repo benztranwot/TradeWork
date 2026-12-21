@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { colors, spacing, typography } from "@/ui/theme";
+import { spacing } from "@/ui/theme";
+import { createThemedStyles } from "@/ui/ThemeContext";
 
 export function AuthIntro() {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <Text style={styles.brand}>TradeWork</Text>
@@ -17,7 +19,7 @@ export function AuthIntro() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   container: { gap: spacing.sm },
   brand: {
     color: colors.primaryDark,
@@ -27,4 +29,4 @@ const styles = StyleSheet.create({
   },
   text: { ...typography.body, textAlign: "center" },
   note: { ...typography.small, textAlign: "center" },
-});
+}));

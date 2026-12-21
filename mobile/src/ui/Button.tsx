@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
-import { colors, radius, spacing } from "./theme";
+import { radius, spacing } from "./theme";
+import { createThemedStyles } from "./ThemeContext";
 
 type ButtonProps = {
   label: string;
@@ -15,6 +16,7 @@ export function Button({
   disabled = false,
   variant = "primary",
 }: ButtonProps) {
+  const styles = useStyles();
   const isSecondary = variant === "secondary";
 
   return (
@@ -35,7 +37,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   button: {
     alignItems: "center",
     backgroundColor: colors.primary,
@@ -50,6 +52,6 @@ const styles = StyleSheet.create({
   },
   secondary: { backgroundColor: colors.surface },
   dimmed: { opacity: 0.6 },
-  label: { color: colors.surface, fontSize: 16, fontWeight: "600" },
+  label: { color: colors.onPrimary, fontSize: 16, fontWeight: "600" },
   secondaryLabel: { color: colors.primary },
-});
+}));

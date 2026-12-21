@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { describeError } from "@/api/client";
 
 import { Button } from "./Button";
-import { colors } from "./theme";
+import { createThemedStyles } from "./ThemeContext";
 
 type LoadErrorProps = {
   error: unknown;
@@ -11,6 +11,7 @@ type LoadErrorProps = {
 };
 
 export function LoadError({ error, onRetry }: LoadErrorProps) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <Text accessibilityRole="alert" style={styles.text}>
@@ -21,7 +22,7 @@ export function LoadError({ error, onRetry }: LoadErrorProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   container: { alignItems: "center", gap: 12, padding: 24 },
   text: { color: colors.error, fontSize: 16, textAlign: "center" },
-});
+}));

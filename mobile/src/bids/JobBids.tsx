@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { acceptBid, type Bid } from "@/api/bids";
 import { describeError } from "@/api/client";
@@ -13,7 +13,8 @@ import { Button } from "@/ui/Button";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
 import { Notice } from "@/ui/Notice";
-import { colors, spacing, typography } from "@/ui/theme";
+import { spacing } from "@/ui/theme";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 import { BidCard } from "./BidCard";
 import { JobContact } from "./JobContact";
@@ -26,6 +27,8 @@ const statusTexts: Record<Bid["status"], string> = {
 };
 
 export function JobBids({ job }: { job: JobDetails }) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const accessToken = useAccessToken();
   const bids = useBids(job.id);
   const [confirmingId, setConfirmingId] = useState<string>();
@@ -40,9 +43,7 @@ export function JobBids({ job }: { job: JobDetails }) {
     return <Loading />;
   }
   if (bids.isLoadingError) {
-    return (
-      <LoadError error={bids.error} onRetry={() => void bids.refetch()} />
-    );
+    return <LoadError error={bids.error} onRetry={() => void bids.refetch()} />;
   }
 
   const choose = (bidId: string | undefined) => {
@@ -136,8 +137,8 @@ export function JobBids({ job }: { job: JobDetails }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   text: { ...typography.body, color: colors.muted },
   confirmation: { gap: spacing.sm },
   error: { ...typography.small, color: colors.error },
-});
+}));

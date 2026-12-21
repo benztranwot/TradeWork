@@ -1,9 +1,10 @@
 import type { ComponentRef } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { Role } from "@/api/auth";
 
-import { colors, radius, spacing, typography } from "./theme";
+import { radius, spacing } from "./theme";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 import { useRadioGroup } from "./useRadioGroup";
 
 const options: { value: Role; label: string }[] = [
@@ -24,6 +25,8 @@ export function RolePicker({
   error,
   focusRef,
 }: RolePickerProps) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const getRadioProps = useRadioGroup(
     options.map((option) => option.value),
     value,
@@ -61,7 +64,7 @@ export function RolePicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   container: { gap: 6 },
   row: { flexDirection: "row", gap: 12 },
   option: {
@@ -80,4 +83,4 @@ const styles = StyleSheet.create({
   },
   optionText: { ...typography.label, textAlign: "center" },
   error: { ...typography.small, color: colors.error },
-});
+}));

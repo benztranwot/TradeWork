@@ -5,9 +5,40 @@ Clients post jobs, pros send bids, and the client hires the one they like. One c
 
 **Live demo:** https://delightful-mushroom-02b1deb10.8.azurestaticapps.net (the free server sleeps when idle, so the first load can take a minute)
 
-| Client: my jobs | Client: compare bids | Pro: open jobs | Pro: my bids |
-| --- | --- | --- | --- |
-| ![A client's jobs with the number of bids on each](docs/images/my-jobs.png) | ![Three bids on a painting job](docs/images/compare-bids.png) | ![Open jobs with a trade filter](docs/images/open-jobs.png) | ![A pro's bids, with the won job first](docs/images/my-bids.png) |
+<table>
+  <tr>
+    <th width="25%">Client: my jobs</th>
+    <th width="25%">Client: compare bids</th>
+    <th width="25%">Pro: open jobs</th>
+    <th width="25%">Pro: my bids</th>
+  </tr>
+  <tr>
+    <td width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/my-jobs-dark.png">
+        <img src="docs/images/my-jobs.png" width="200" alt="A client's jobs with the number of bids on each">
+      </picture>
+    </td>
+    <td width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/compare-bids-dark.png">
+        <img src="docs/images/compare-bids.png" width="200" alt="Three bids on a painting job">
+      </picture>
+    </td>
+    <td width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/open-jobs-dark.png">
+        <img src="docs/images/open-jobs.png" width="200" alt="Open jobs with a trade filter">
+      </picture>
+    </td>
+    <td width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/my-bids-dark.png">
+        <img src="docs/images/my-bids.png" width="200" alt="A pro's bids, with the won job first">
+      </picture>
+    </td>
+  </tr>
+</table>
 
 ## Try the demo
 
