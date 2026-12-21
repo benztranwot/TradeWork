@@ -20,7 +20,7 @@ html { background-color: ${light}; color-scheme: light; }
 const savedScheme = `
 try {
   var saved = localStorage.getItem(${JSON.stringify(colorSchemeKey)});
-  var isDark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  var isDark = saved === "dark" || saved === "light" ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   document.documentElement.style.backgroundColor = isDark ? ${JSON.stringify(dark)} : ${JSON.stringify(light)};
 } catch (error) {}
