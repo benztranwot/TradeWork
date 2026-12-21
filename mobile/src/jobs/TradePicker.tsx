@@ -1,15 +1,10 @@
 import type { ComponentRef } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
-import {
-  colors,
-  minTouchSize,
-  radius,
-  spacing,
-  typography,
-} from "@/ui/theme";
+import { minTouchSize, radius, spacing } from "@/ui/theme";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 import { useIsWide } from "@/ui/useIsWide";
 import { useRadioGroup } from "@/ui/useRadioGroup";
 
@@ -30,6 +25,8 @@ export function TradePicker({
   includeAll = false,
   focusRef,
 }: TradePickerProps) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const trades = useTrades();
   const isWide = useIsWide();
   const options = [
@@ -101,7 +98,7 @@ export function TradePicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   container: { gap: spacing.sm },
   options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   scroller: { marginHorizontal: -spacing.md },
@@ -121,4 +118,4 @@ const styles = StyleSheet.create({
   },
   optionTextSelected: { color: colors.primaryDark, fontWeight: "600" },
   error: { ...typography.small, color: colors.error },
-});
+}));

@@ -1,12 +1,25 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, radius, spacing, typography } from "./theme";
+import { radius, spacing, type Colors } from "./theme";
+import { useTheme } from "./ThemeContext";
 
 const tones = {
-  info: { backgroundColor: colors.selected, color: colors.primaryDark },
-  success: { backgroundColor: colors.successSurface, color: colors.success },
-  warning: { backgroundColor: colors.warningSurface, color: colors.warning },
-  neutral: { backgroundColor: colors.background, color: colors.muted },
+  info: (colors: Colors) => ({
+    backgroundColor: colors.selected,
+    color: colors.primaryDark,
+  }),
+  success: (colors: Colors) => ({
+    backgroundColor: colors.successSurface,
+    color: colors.success,
+  }),
+  warning: (colors: Colors) => ({
+    backgroundColor: colors.warningSurface,
+    color: colors.warning,
+  }),
+  neutral: (colors: Colors) => ({
+    backgroundColor: colors.background,
+    color: colors.muted,
+  }),
 };
 
 type StatusBadgeProps = {
@@ -15,7 +28,8 @@ type StatusBadgeProps = {
 };
 
 export function StatusBadge({ label, tone }: StatusBadgeProps) {
-  const { backgroundColor, color } = tones[tone];
+  const { colors, typography } = useTheme();
+  const { backgroundColor, color } = tones[tone](colors);
 
   return (
     <View style={[styles.badge, { backgroundColor }]}>

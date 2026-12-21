@@ -1,7 +1,8 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { colors, radius, spacing, typography } from "./theme";
+import { radius, spacing } from "./theme";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 
 type NoticeProps = PropsWithChildren<{
   title: string;
@@ -9,12 +10,9 @@ type NoticeProps = PropsWithChildren<{
   tone?: "info" | "success";
 }>;
 
-export function Notice({
-  title,
-  text,
-  tone = "info",
-  children,
-}: NoticeProps) {
+export function Notice({ title, text, tone = "info", children }: NoticeProps) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   return (
     <View
       role="status"
@@ -27,7 +25,7 @@ export function Notice({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   notice: {
     backgroundColor: colors.selected,
     borderRadius: radius.lg,
@@ -35,4 +33,4 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   success: { backgroundColor: colors.successSurface },
-});
+}));

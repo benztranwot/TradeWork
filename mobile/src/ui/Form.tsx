@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { Button } from "./Button";
-import { colors } from "./theme";
 import { useIsSlow } from "./useIsSlow";
+import { createThemedStyles } from "./ThemeContext";
 
 export type FormProps = PropsWithChildren<{
   submitLabel: string;
@@ -19,6 +19,7 @@ export function Form({
   onSubmit,
   children,
 }: FormProps) {
+  const styles = useStyles();
   const isSlow = useIsSlow(isSubmitting);
 
   return (
@@ -43,8 +44,8 @@ export function Form({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   container: { gap: 16 },
   error: { color: colors.error, fontSize: 14 },
   muted: { color: colors.muted, fontSize: 14, textAlign: "center" },
-});
+}));

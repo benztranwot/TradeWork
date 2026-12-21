@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ColorSchemeToggle } from "./ColorSchemeToggle";
 import { Form, type FormProps } from "./Form";
-import { colors, radius, spacing, typography } from "./theme";
+import { radius, spacing } from "./theme";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 
 type FormScreenProps = FormProps & {
   title: string;
@@ -17,35 +19,46 @@ export function FormScreen({
   intro,
   ...formProps
 }: FormScreenProps) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingBottom: insets.bottom + spacing.lg,
-          paddingTop: (intro ? insets.top : 0) + spacing.lg,
-        },
-      ]}
-      keyboardShouldPersistTaps="handled"
-      style={styles.screen}
-    >
-      {intro}
-      <View style={styles.card}>
-        <Text accessibilityRole="header" style={typography.heading}>
-          {title}
-        </Text>
-        <Form {...formProps} />
-        {formProps.isSubmitting ? null : footer}
-      </View>
-    </ScrollView>
+    <View style={styles.screen}>
+      {intro ? (
+        <View style={[styles.corner, { top: insets.top + spacing.xs }]}>
+          <ColorSchemeToggle />
+        </View>
+      ) : null}
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingBottom: insets.bottom + spacing.lg,
+            paddingTop: (intro ? insets.top : 0) + spacing.lg,
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroller}
+      >
+        {intro}
+        <View style={styles.card}>
+          <Text accessibilityRole="header" style={typography.heading}>
+            {title}
+          </Text>
+          <Form {...formProps} />
+          {formProps.isSubmitting ? null : footer}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
+const useStyles = createThemedStyles(({ colors }) => ({
+  screen: { backgroundColor: colors.background, flex: 1 },
+  scroller: { flex: 1 },
+  corner: { position: "absolute", right: spacing.sm, zIndex: 1 },
   content: {
     alignSelf: "center",
     flexGrow: 1,
@@ -63,4 +76,4 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
   },
-});
+}));

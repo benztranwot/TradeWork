@@ -13,12 +13,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/AuthContext";
 
 import { Button } from "./Button";
-import { colors, minTouchSize, radius, spacing, typography } from "./theme";
+import { minTouchSize, pageWidth, radius, spacing } from "./theme";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 
 export function AccountMenu() {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const { session, signOut } = useAuth();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  const pageInset = Math.max(0, (width - pageWidth) / 2);
   const [isOpen, setIsOpen] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
 
@@ -76,6 +80,7 @@ export function AccountMenu() {
             styles.menu,
             {
               maxHeight: height - insets.top - insets.bottom - spacing.md,
+              right: pageInset + spacing.md,
               top: insets.top + spacing.sm,
             },
           ]}
@@ -84,7 +89,9 @@ export function AccountMenu() {
             <Text style={typography.subheading}>{displayName}</Text>
             <Text style={typography.small}>{email}</Text>
             <Text style={typography.small}>
-              {role === "Client" ? "Account for posting jobs" : "Tradesperson account"}
+              {role === "Client"
+                ? "Account for posting jobs"
+                : "Tradesperson account"}
             </Text>
             {signOutFailed ? (
               <Text accessibilityRole="alert" style={styles.error}>
@@ -102,7 +109,7 @@ export function AccountMenu() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   trigger: {
     alignItems: "center",
     flexDirection: "row",
@@ -115,17 +122,16 @@ const styles = StyleSheet.create({
   name: { ...typography.label, color: colors.primaryDark, flexShrink: 1 },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(17, 24, 39, 0.4)",
+    backgroundColor: colors.backdrop,
   },
   menu: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     maxWidth: "90%",
     position: "absolute",
-    right: spacing.md,
     width: 280,
   },
   menuContent: { gap: spacing.xs, padding: spacing.md },
   actions: { gap: spacing.sm, marginTop: spacing.md },
   error: { ...typography.small, color: colors.error },
-});
+}));

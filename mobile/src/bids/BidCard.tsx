@@ -1,10 +1,11 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { Bid } from "@/api/bids";
 import { formatDate, formatDays, formatDollars } from "@/jobs/format";
 import { StatusBadge } from "@/ui/StatusBadge";
-import { colors, radius, spacing, typography } from "@/ui/theme";
+import { radius, spacing } from "@/ui/theme";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 import { bidTones } from "./status";
 
@@ -15,6 +16,8 @@ type BidCardProps = PropsWithChildren<{
 }>;
 
 export function BidCard({ bid, title, status, children }: BidCardProps) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.card, bid.status === "Accepted" && styles.accepted]}>
       <StatusBadge label={status} tone={bidTones[bid.status]} />
@@ -31,7 +34,7 @@ export function BidCard({ bid, title, status, children }: BidCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.divider,
@@ -48,4 +51,4 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: { ...typography.subheading, flexShrink: 1 },
-});
+}));

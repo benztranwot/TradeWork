@@ -1,16 +1,18 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 
 import type { JobSummary } from "@/api/jobs";
-import { typography } from "@/ui/theme";
 
 import { formatBudget, formatDate } from "./format";
 import { JobLinkCard } from "./JobLinkCard";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 export function JobCard({
   job,
   children,
 }: PropsWithChildren<{ job: JobSummary }>) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   return (
     <JobLinkCard jobId={job.id}>
       {children}
@@ -23,6 +25,6 @@ export function JobCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ typography }) => ({
   budget: { ...typography.body, fontWeight: "600" },
-});
+}));

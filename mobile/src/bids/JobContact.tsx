@@ -1,13 +1,15 @@
 import { Link } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { ApiError } from "@/api/client";
 import { useJobContact } from "@/jobs/queries";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
-import { colors, typography } from "@/ui/theme";
+import { createThemedStyles, useTheme } from "@/ui/ThemeContext";
 
 export function JobContact({ jobId }: { jobId: string }) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const contact = useJobContact(jobId);
 
   if (contact.isPending) {
@@ -42,7 +44,7 @@ export function JobContact({ jobId }: { jobId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   email: {
     ...typography.body,
     alignSelf: "flex-start",
@@ -50,4 +52,4 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     textDecorationLine: "underline",
   },
-});
+}));

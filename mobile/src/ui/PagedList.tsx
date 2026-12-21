@@ -1,13 +1,17 @@
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type {
+  InfiniteData,
+  UseInfiniteQueryResult,
+} from "@tanstack/react-query";
 import { useState, type ReactElement } from "react";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Page } from "@/api/page";
 
 import { Loading } from "./Loading";
 import { LoadError } from "./LoadError";
-import { colors, spacing, typography } from "./theme";
+import { pageWidth, spacing } from "./theme";
+import { createThemedStyles } from "./ThemeContext";
 import { useIsWide } from "./useIsWide";
 
 type PagedListProps<T> = {
@@ -27,6 +31,7 @@ export function PagedList<T extends { id: string }>({
   emptyText,
   renderItem,
 }: PagedListProps<T>) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const columns = useIsWide() ? 2 : 1;
   const [isPulled, setIsPulled] = useState(false);
@@ -87,11 +92,11 @@ export function PagedList<T extends { id: string }>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   list: { backgroundColor: colors.background },
   content: {
     alignSelf: "center",
-    maxWidth: 1040,
+    maxWidth: pageWidth,
     paddingHorizontal: spacing.sm,
     paddingTop: spacing.md,
     width: "100%",
@@ -104,4 +109,4 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     textAlign: "center",
   },
-});
+}));

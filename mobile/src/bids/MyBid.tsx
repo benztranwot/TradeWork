@@ -5,13 +5,13 @@ import type { JobDetails } from "@/api/jobs";
 import { Loading } from "@/ui/Loading";
 import { LoadError } from "@/ui/LoadError";
 import { Notice } from "@/ui/Notice";
-import { typography } from "@/ui/theme";
 
 import { BidCard } from "./BidCard";
 import { JobContact } from "./JobContact";
 import { BidForm } from "./BidForm";
 import { useBids } from "./queries";
 import { proStatusTexts } from "./status";
+import { useTheme } from "@/ui/ThemeContext";
 
 const notices: Record<Bid["status"], { title: string; text: string }> = {
   Pending: {
@@ -29,15 +29,14 @@ const notices: Record<Bid["status"], { title: string; text: string }> = {
 };
 
 export function MyBid({ job }: { job: JobDetails }) {
+  const { typography } = useTheme();
   const bids = useBids(job.id);
 
   if (bids.isPending) {
     return <Loading />;
   }
   if (bids.isLoadingError) {
-    return (
-      <LoadError error={bids.error} onRetry={() => void bids.refetch()} />
-    );
+    return <LoadError error={bids.error} onRetry={() => void bids.refetch()} />;
   }
 
   const bid = bids.data[0];

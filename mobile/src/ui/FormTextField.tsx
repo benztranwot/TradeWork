@@ -7,14 +7,14 @@ import {
 } from "react-hook-form";
 import {
   Pressable,
-  StyleSheet,
   Text,
   TextInput,
   View,
   type TextInputProps,
 } from "react-native";
 
-import { colors, radius, spacing, typography } from "./theme";
+import { radius, spacing } from "./theme";
+import { createThemedStyles, useTheme } from "./ThemeContext";
 
 type FormTextFieldProps<T extends FieldValues> = TextInputProps & {
   control: Control<T>;
@@ -31,6 +31,8 @@ export function FormTextField<T extends FieldValues>({
   secureTextEntry = false,
   ...inputProps
 }: FormTextFieldProps<T>) {
+  const { typography } = useTheme();
+  const styles = useStyles();
   const { field, fieldState } = useController({ control, name });
   const [isRevealed, setIsRevealed] = useState(false);
   const error = fieldState.error?.message;
@@ -78,7 +80,7 @@ export function FormTextField<T extends FieldValues>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, typography }) => ({
   container: { gap: 6 },
   input: {
     backgroundColor: colors.surface,
@@ -105,4 +107,4 @@ const styles = StyleSheet.create({
   },
   toggleText: { ...typography.label, color: colors.primaryDark },
   error: { ...typography.small, color: colors.error },
-});
+}));
