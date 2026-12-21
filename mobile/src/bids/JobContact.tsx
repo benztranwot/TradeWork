@@ -1,4 +1,5 @@
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
 
 import { ApiError } from "@/api/client";
 import { useJobContact } from "@/jobs/queries";
@@ -30,18 +31,13 @@ export function JobContact({ jobId }: { jobId: string }) {
   return (
     <View>
       <Text style={typography.label}>{name}</Text>
-      <Text
-        accessibilityRole="link"
-        onPress={() =>
-          void Linking.openURL(
-            `mailto:${encodeURIComponent(email).replace("%40", "@")}`,
-          )
-        }
+      <Link
+        href={`mailto:${encodeURIComponent(email).replace("%40", "@")}`}
         selectable
         style={styles.email}
       >
         {email}
-      </Text>
+      </Link>
     </View>
   );
 }
