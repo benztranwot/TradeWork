@@ -53,7 +53,7 @@ The API is stateless and authenticates requests with signed JWTs, so it can run 
 
 ## Expected bottlenecks
 
-To be confirmed by load testing.
+The [baseline](perf/baseline.md) confirms the job feed as the first bottleneck.
 
 | Area                 | Reason                                                                     |
 | -------------------- | -------------------------------------------------------------------------- |
