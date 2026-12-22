@@ -52,6 +52,7 @@ services:
     environment:
       ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      RateLimits__AuthRequestsPerMinute: 1000
     ports:
       - "127.0.0.1:8090:8080"
     depends_on:
