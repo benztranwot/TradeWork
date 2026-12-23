@@ -14,7 +14,32 @@ const rounds = 3;
 const seconds = 120;
 const folder = `perf/results/${name}`;
 
+function resetData() {
+  const { status, error } = spawnSync(
+    "docker",
+    [
+      "compose",
+      "-f",
+      "docker-compose.perf.yml",
+      "exec",
+      "-T",
+      "postgres",
+      "sh",
+      "-c",
+      'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+    ],
+    {
+      input: readFileSync("perf/reset.sql"),
+      stdio: ["pipe", "ignore", "inherit"],
+    },
+  );
+  if (error || status !== 0) {
+    throw error ?? new Error(`Data reset stopped with exit code ${status}`);
+  }
+}
+
 function runK6(users, duration, ...options) {
+  resetData();
   const { status, error } = spawnSync(
     "k6",
     [

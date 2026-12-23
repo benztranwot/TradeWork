@@ -9,6 +9,7 @@ Performance before any optimization, measured on 2026-12-22.
 - Traffic: 70% job feed, 20% job details, 8% new bids, 2% post a job and hire
 - Three 2-minute runs per user count, with a 1-second pause between each user's requests
 - The table shows the run with the median job feed p95
+- Data created by the runs was not removed between them; it added 0.1% more rows in total
 
 ## Results
 

@@ -2,7 +2,7 @@ import { check, sleep } from "k6";
 import crypto from "k6/crypto";
 import http from "k6/http";
 
-const api = `${__ENV.API_URL || "http://localhost:8090"}/api/v1`;
+const api = "http://localhost:8090/api/v1";
 const usersPerRole = 10;
 const seededJobs = 200000;
 
