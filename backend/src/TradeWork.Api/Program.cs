@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Prometheus;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Bids;
 using TradeWork.Api.Health;
@@ -55,6 +56,11 @@ builder
         TimeSpan.FromSeconds(3)
     );
 
+if (builder.Configuration.GetValue<ushort?>("MetricsPort") is { } metricsPort)
+{
+    builder.Services.AddMetricServer(options => options.Port = metricsPort);
+}
+
 var app = builder.Build();
 
 if (app.Configuration["ClientIpHeader"] is { Length: > 0 } clientIpHeader)
@@ -62,6 +68,7 @@ if (app.Configuration["ClientIpHeader"] is { Length: > 0 } clientIpHeader)
     app.UseClientIpHeader(clientIpHeader);
 }
 
+app.UseHttpMetrics();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
