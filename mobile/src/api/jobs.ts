@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 import { apiRequest } from "./client";
-import { pageSchema, type Page } from "./page";
+import {
+  cursorPageSchema,
+  pageSchema,
+  type CursorPage,
+  type Page,
+} from "./page";
 
 const tradeSchema = z.object({
   id: z.number(),
@@ -122,15 +127,22 @@ export async function getMyJobs(
 export async function getJobFeed(
   accessToken: string,
   tradeId: number | undefined,
-  page: number,
+  cursor: string | null,
   signal?: AbortSignal,
-): Promise<Page<JobSummary>> {
-  const filter = tradeId === undefined ? "" : `&tradeId=${tradeId}`;
-  const body = await apiRequest(`/api/v1/jobs/feed?page=${page}${filter}`, {
+): Promise<CursorPage<JobSummary>> {
+  const params = new URLSearchParams();
+  if (tradeId !== undefined) {
+    params.set("tradeId", String(tradeId));
+  }
+  if (cursor !== null) {
+    params.set("cursor", cursor);
+  }
+
+  const body = await apiRequest(`/api/v1/jobs/feed?${params}`, {
     accessToken,
     signal,
   });
-  return pageSchema(jobSummarySchema).parse(body);
+  return cursorPageSchema(jobSummarySchema).parse(body);
 }
 
 export async function getJob(

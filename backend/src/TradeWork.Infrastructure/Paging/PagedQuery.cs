@@ -6,8 +6,6 @@ namespace TradeWork.Infrastructure.Paging;
 
 internal static class PagedQuery
 {
-    private const int PageSize = 20;
-
     public static async Task<Page<T>> QueryPageAsync<T>(
         this NpgsqlDataSource dataSource,
         string sql,
@@ -17,8 +15,8 @@ internal static class PagedQuery
     )
     {
         var parameters = new DynamicParameters(values);
-        parameters.Add("Limit", PageSize + 1);
-        parameters.Add("Offset", (page - 1) * PageSize);
+        parameters.Add("Limit", PageLimits.PageSize + 1);
+        parameters.Add("Offset", (page - 1) * PageLimits.PageSize);
 
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
 
@@ -32,8 +30,8 @@ internal static class PagedQuery
             )
         ).AsList();
 
-        return rows.Count > PageSize && page < PageLimits.MaxPage
-            ? new Page<T>(rows.GetRange(0, PageSize), page + 1)
+        return rows.Count > PageLimits.PageSize && page < PageLimits.MaxPage
+            ? new Page<T>(rows.GetRange(0, PageLimits.PageSize), page + 1)
             : new Page<T>(rows, null);
     }
 }

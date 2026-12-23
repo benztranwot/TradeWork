@@ -43,8 +43,8 @@ export function useJobFeed(tradeId: number | undefined) {
     queryKey: [...jobsKey, "feed", tradeId ?? "all"],
     queryFn: ({ pageParam, signal }) =>
       getJobFeed(accessToken, tradeId, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled: accessToken !== "",
   });
 }

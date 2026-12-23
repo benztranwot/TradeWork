@@ -5,6 +5,9 @@ import http from "k6/http";
 const api = "http://localhost:8090/api/v1";
 const usersPerRole = 10;
 const seededJobs = 200000;
+const pagesPerVisit = 5;
+
+let visit = { page: 0, trade: "", cursor: null };
 
 export const options = {
   vus: 1,
@@ -80,8 +83,15 @@ function randomOpenJobId() {
 }
 
 function browseFeed(pro) {
-  const trade = Math.random() < 0.5 ? `&tradeId=${randomInt(1, 9)}` : "";
-  send("GET", `/jobs/feed?page=${randomInt(1, 5)}${trade}`, "feed", pro);
+  if (!visit.cursor || visit.page === pagesPerVisit) {
+    const trade = Math.random() < 0.5 ? `&tradeId=${randomInt(1, 9)}` : "";
+    visit = { page: 0, trade, cursor: null };
+  }
+
+  const cursor = visit.cursor ? `&cursor=${visit.cursor}` : "";
+  const jobs = send("GET", `/jobs/feed?${visit.trade}${cursor}`, "feed", pro);
+  visit.page++;
+  visit.cursor = jobs.status === 200 ? jobs.json("nextCursor") : null;
 }
 
 function viewJob(pro) {
