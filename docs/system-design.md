@@ -53,13 +53,11 @@ The API is stateless and authenticates requests with signed JWTs, so it can run 
 
 ## Expected bottlenecks
 
-The [baseline](perf/baseline.md) confirms the job feed as the first bottleneck.
+The [baseline](perf/baseline.md) confirmed the job feed as the first bottleneck.
+[Indexes and cursor paging](perf/feed-index.md) removed it, and database connections are the next limit.
 
 | Area                 | Reason                                                                     |
 | -------------------- | -------------------------------------------------------------------------- |
-| Job feed             | No matching index, so every open job is read and sorted                    |
-| Later pages          | `OFFSET` reads and discards all earlier rows                               |
-| My jobs, My bids     | No index on `jobs.client_id` or `bids.pro_id`                              |
 | Database connections | Npgsql's pool and PostgreSQL both default to 100, which leaves no headroom |
 | Availability         | One API instance and one database, both single points of failure           |
 
