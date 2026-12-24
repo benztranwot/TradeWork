@@ -54,19 +54,20 @@ The API is stateless and authenticates requests with signed JWTs, so it can run 
 ## Expected bottlenecks
 
 The [baseline](perf/baseline.md) confirmed the job feed as the first bottleneck.
-[Indexes and cursor paging](perf/feed-index.md) removed it, and database connections are the next limit.
+[Indexes and cursor paging](perf/feed-index.md) removed it, and [connection pooling](perf/connection-pooling.md) removed the
+next one, the database connection limit.
 
-| Area                 | Reason                                                                     |
-| -------------------- | -------------------------------------------------------------------------- |
-| Database connections | Npgsql's pool and PostgreSQL both default to 100, which leaves no headroom |
-| Availability         | One API instance and one database, both single points of failure           |
+| Area         | Reason                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| API CPU      | One instance used 42% to 69% of its CPU limit at 400 users       |
+| Availability | One API instance and one database, both single points of failure |
 
 ## Scaling plan
 
 | Traffic | Peak requests/second | Changes                                                            |
 | ------- | -------------------- | ------------------------------------------------------------------ |
 | Current | 23                   | One API instance, one database                                     |
-| 10×     | 230                  | Indexes, load balancer with three API instances, connection pooler |
+| 10×     | 230                  | Indexes, connection pooler, load balancer with three API instances |
 | 100×    | 2,300                | Cache for the job feed, read replica                               |
 
 ## Out of scope

@@ -43,4 +43,4 @@ Median of three 2-minute runs by job feed p95:
 
 ## Next step
 
-Add API instances, then a connection pooler to keep the number of database connections under control.
+Limit the number of database connections. The results are in [Connection pooling](connection-pooling.md).
