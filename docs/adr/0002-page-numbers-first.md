@@ -1,6 +1,6 @@
 # 2. Page numbers first
 
-**Status:** Accepted
+**Status:** Replaced for the job feed by [4. Cursor paging](0004-cursor-paging-for-the-job-feed.md)
 
 ## Context
 

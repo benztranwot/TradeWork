@@ -5,9 +5,6 @@ import type {
 import { useState, type ReactElement } from "react";
 import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import type { Page } from "@/api/page";
-
 import { Loading } from "./Loading";
 import { LoadError } from "./LoadError";
 import { pageWidth, spacing } from "./theme";
@@ -15,7 +12,7 @@ import { createThemedStyles } from "./ThemeContext";
 import { useIsWide } from "./useIsWide";
 
 type PagedListProps<T> = {
-  query: UseInfiniteQueryResult<InfiniteData<Page<T>>>;
+  query: UseInfiniteQueryResult<InfiniteData<{ items: T[] }>>;
   header: ReactElement;
   emptyText: string;
   renderItem: (item: T) => ReactElement;

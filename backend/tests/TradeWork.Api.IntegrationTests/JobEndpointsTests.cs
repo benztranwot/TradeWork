@@ -125,7 +125,7 @@ public class JobEndpointsTests(ApiFactory factory)
         await PostJobAsync(client, title: "Wrong trade");
         var awarded = await PostJobAsync(client, title: "Taken", tradeId: Painter);
         await PostJobAsync(client, title: "Second", tradeId: Painter);
-        await AwardAsync(awarded);
+        await AwardAsync(await JobIdAsync(awarded));
 
         var page = await pro.GetFromJsonAsync<JsonElement>($"/api/v1/jobs/feed?tradeId={Painter}");
 
@@ -133,7 +133,7 @@ public class JobEndpointsTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Feed_ReturnsEveryJobOnceAcrossPages()
+    public async Task Feed_ReturnsEveryJobOnceWhileJobsChange()
     {
         var client = await factory.CreateSignedInClientAsync("Client");
         var pro = await factory.CreateSignedInClientAsync("Pro");
@@ -144,18 +144,21 @@ public class JobEndpointsTests(ApiFactory factory)
 
         var url = $"/api/v1/jobs/feed?tradeId={Roofer}";
         var first = await pro.GetFromJsonAsync<JsonElement>(url);
-        var second = await pro.GetFromJsonAsync<JsonElement>($"{url}&page=2");
+        var cursor = first.GetProperty("nextCursor").GetGuid();
+        await PostJobAsync(client, title: "Posted while browsing", tradeId: Roofer);
+        await AwardAsync(cursor);
+        var second = await pro.GetFromJsonAsync<JsonElement>($"{url}&cursor={cursor}");
 
         Assert.Equal(20, Titles(first).Count);
-        Assert.Equal(2, first.GetProperty("nextPage").GetInt32());
         Assert.Equal(["Job 1"], Titles(second));
-        Assert.Equal(JsonValueKind.Null, second.GetProperty("nextPage").ValueKind);
+        Assert.Equal(JsonValueKind.Null, second.GetProperty("nextCursor").ValueKind);
     }
 
     [Theory]
     [InlineData("Client", "/api/v1/jobs/feed", HttpStatusCode.Forbidden)]
     [InlineData("Pro", "/api/v1/jobs/mine", HttpStatusCode.Forbidden)]
-    [InlineData("Pro", "/api/v1/jobs/feed?page=0", HttpStatusCode.BadRequest)]
+    [InlineData("Client", "/api/v1/jobs/mine?page=0", HttpStatusCode.BadRequest)]
+    [InlineData("Pro", "/api/v1/jobs/feed?cursor=2", HttpStatusCode.BadRequest)]
     [InlineData(
         "Pro",
         "/api/v1/jobs/019b0000-0000-7000-8000-000000000000",
@@ -204,14 +207,19 @@ public class JobEndpointsTests(ApiFactory factory)
             }
         );
 
-    private async Task AwardAsync(HttpResponseMessage posted)
+    private static async Task<Guid> JobIdAsync(HttpResponseMessage posted)
     {
         var job = await posted.Content.ReadFromJsonAsync<JsonElement>();
+        return job.GetProperty("id").GetGuid();
+    }
+
+    private async Task AwardAsync(Guid jobId)
+    {
         await using var dataSource = Npgsql.NpgsqlDataSource.Create(factory.ConnectionString);
         await using var command = dataSource.CreateCommand(
             "UPDATE jobs SET status = 'Awarded' WHERE id = $1"
         );
-        command.Parameters.Add(new() { Value = job.GetProperty("id").GetGuid() });
+        command.Parameters.Add(new() { Value = jobId });
         await command.ExecuteNonQueryAsync();
     }
 

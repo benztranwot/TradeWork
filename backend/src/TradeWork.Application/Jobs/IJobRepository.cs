@@ -22,9 +22,9 @@ public interface IJobRepository
         CancellationToken cancellationToken
     );
 
-    Task<Page<JobSummary>> ListOpenAsync(
+    Task<CursorPage<JobSummary>> ListOpenAsync(
         short? tradeId,
-        int page,
+        Guid? cursor,
         CancellationToken cancellationToken
     );
 }

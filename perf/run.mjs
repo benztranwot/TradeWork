@@ -3,13 +3,13 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const name = process.argv[2];
+const [name, ...sizes] = process.argv.slice(2);
 if (!name) {
-  console.error("Usage: node perf/run.mjs <name>");
+  console.error("Usage: node perf/run.mjs <name> [users ...]");
   process.exit(1);
 }
 
-const crowdSizes = [1, 5, 10, 25, 50];
+const crowdSizes = sizes.length ? sizes.map(Number) : [1, 5, 10, 25, 50];
 const rounds = 3;
 const seconds = 120;
 const folder = `perf/results/${name}`;

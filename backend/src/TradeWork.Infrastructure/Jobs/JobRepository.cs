@@ -118,26 +118,51 @@ public sealed class JobRepository(NpgsqlDataSource dataSource) : IJobRepository
         );
     }
 
-    public Task<Page<JobSummary>> ListOpenAsync(
+    public async Task<CursorPage<JobSummary>> ListOpenAsync(
         short? tradeId,
-        int page,
+        Guid? cursor,
         CancellationToken cancellationToken
     )
     {
         var tradeFilter = tradeId is null ? "" : "AND j.trade_id = @TradeId";
+        var cursorFilter = cursor is null
+            ? ""
+            : """
+                AND (j.created_at, j.id) <
+                    (SELECT seen.created_at, seen.id FROM jobs seen WHERE seen.id = @Cursor)
+                """;
         var sql = $"""
             SELECT {SummaryColumns}
             FROM jobs j
             JOIN trades t ON t.id = j.trade_id
-            WHERE j.status = 'Open' {tradeFilter}
+            WHERE j.status = 'Open' {tradeFilter} {cursorFilter}
             ORDER BY j.created_at DESC, j.id DESC
+            LIMIT @Limit
             """;
 
-        return dataSource.QueryPageAsync<JobSummary>(
-            sql,
-            new { TradeId = tradeId },
-            page,
-            cancellationToken
-        );
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+
+        var jobs = (
+            await connection.QueryAsync<JobSummary>(
+                new CommandDefinition(
+                    sql,
+                    new
+                    {
+                        TradeId = tradeId,
+                        Cursor = cursor,
+                        Limit = PageLimits.PageSize + 1,
+                    },
+                    cancellationToken: cancellationToken
+                )
+            )
+        ).AsList();
+
+        if (jobs.Count <= PageLimits.PageSize)
+        {
+            return new CursorPage<JobSummary>(jobs, null);
+        }
+
+        var items = jobs.GetRange(0, PageLimits.PageSize);
+        return new CursorPage<JobSummary>(items, items[^1].Id);
     }
 }
