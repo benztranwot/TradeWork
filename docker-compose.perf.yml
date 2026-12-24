@@ -43,6 +43,32 @@ services:
       migrator:
         condition: service_completed_successfully
 
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.2-p0
+    cpus: 1
+    mem_limit: 128m
+    environment:
+      DB_HOST: postgres
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: 20
+      MAX_CLIENT_CONN: 1000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h localhost -U "$${DB_USER}" -d "$${DB_NAME}"',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build:
       context: backend
@@ -50,7 +76,7 @@ services:
     cpus: 1
     mem_limit: 512m
     environment:
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__Postgres: Host=pgbouncer;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};No Reset On Close=true
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
       RateLimits__AuthRequestsPerMinute: 1000
       MetricsPort: 9464
@@ -59,6 +85,8 @@ services:
     depends_on:
       seed:
         condition: service_completed_successfully
+      pgbouncer:
+        condition: service_healthy
 
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.21.1

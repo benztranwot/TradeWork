@@ -62,9 +62,11 @@ function signUp(role, number) {
     displayName: `Load ${role} ${number}`,
     role,
   });
-  return send("POST", "/auth/login", "auth", null, { email, password }).json(
-    "accessToken",
-  );
+  const login = send("POST", "/auth/login", "auth", null, { email, password });
+  if (login.status !== 200) {
+    exec.test.abort("A test user could not sign in");
+  }
+  return login.json("accessToken");
 }
 
 export function setup() {
@@ -136,6 +138,10 @@ function hirePro(client, pro) {
 }
 
 export default function ({ pros, clients }) {
+  if (exec.vu.iterationInScenario === 0) {
+    sleep(Math.random());
+  }
+
   const pro = pick(pros);
   const choice = Math.random();
 
