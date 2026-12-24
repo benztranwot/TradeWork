@@ -73,20 +73,38 @@ services:
     build:
       context: backend
       target: api
+    deploy:
+      replicas: 3
     cpus: 1
     mem_limit: 512m
     environment:
       ConnectionStrings__Postgres: Host=pgbouncer;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};No Reset On Close=true
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
       RateLimits__AuthRequestsPerMinute: 1000
+      ClientIpHeader: X-Real-IP
       MetricsPort: 9464
-    ports:
-      - "127.0.0.1:8090:8080"
     depends_on:
       seed:
         condition: service_completed_successfully
       pgbouncer:
         condition: service_healthy
+
+  nginx:
+    image: nginx:1.30.9-alpine
+    cpus: 1
+    mem_limit: 128m
+    volumes:
+      - ./perf/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "127.0.0.1:8090:8080"
+    depends_on:
+      - api
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.21.1

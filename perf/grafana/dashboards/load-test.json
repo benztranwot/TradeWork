@@ -408,7 +408,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"tradework-perf-(api|pgbouncer|postgres)-1\"}[30s]))",
+                        "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"tradework-perf-(api|nginx|pgbouncer|postgres)-[0-9]+\"}[30s]))",
                         "legendFormat": "__auto",
                         "range": true
                       }
@@ -637,7 +637,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"tradework-perf-(api|pgbouncer|postgres)-1\"})",
+                        "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"tradework-perf-(api|nginx|pgbouncer|postgres)-[0-9]+\"})",
                         "legendFormat": "__auto",
                         "range": true
                       }

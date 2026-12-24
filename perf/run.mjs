@@ -61,14 +61,14 @@ function runK6(users, duration, ...options) {
 }
 
 async function cpuPercent(service, time) {
-  const container = `tradework-perf-${service}-1`;
-  const query = `sum(rate(container_cpu_usage_seconds_total{name="${container}"}[60s]))`;
+  const containers = `tradework-perf-${service}-[0-9]+`;
+  const query = `sum(rate(container_cpu_usage_seconds_total{name=~"${containers}"}[60s]))`;
   const response = await fetch(
     `http://localhost:9090/api/v1/query?${new URLSearchParams({ query, time })}`,
   );
   const { data } = await response.json();
   if (!data?.result.length) {
-    throw new Error(`Prometheus has no CPU data for ${container}`);
+    throw new Error(`Prometheus has no CPU data for ${containers}`);
   }
   return Math.round(data.result[0].value[1] * 100);
 }
