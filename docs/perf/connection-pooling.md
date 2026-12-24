@@ -41,4 +41,4 @@ Median of three 2-minute runs by job feed p95:
 
 ## Next step
 
-Run three API instances behind a load balancer, with PgBouncer sharing 20 database connections between them.
+Run three API instances behind a load balancer. The results are in [Load balancer](load-balancer.md).

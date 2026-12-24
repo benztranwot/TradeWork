@@ -55,12 +55,12 @@ The API is stateless and authenticates requests with signed JWTs, so it can run 
 
 The [baseline](perf/baseline.md) confirmed the job feed as the first bottleneck.
 [Indexes and cursor paging](perf/feed-index.md) removed it, and [connection pooling](perf/connection-pooling.md) removed the
-next one, the database connection limit.
+next one, the database connection limit. [Three API instances](perf/load-balancer.md) almost removed API throttling.
 
-| Area         | Reason                                                           |
-| ------------ | ---------------------------------------------------------------- |
-| API CPU      | One instance used 42% to 69% of its CPU limit at 400 users       |
-| Availability | One API instance and one database, both single points of failure |
+| Area         | Reason                                                               |
+| ------------ | -------------------------------------------------------------------- |
+| Database CPU | PostgreSQL was throttled in up to 31% of CPU periods at 1,200 users  |
+| Availability | The database, PgBouncer and nginx are each a single point of failure |
 
 ## Scaling plan
 
