@@ -69,6 +69,26 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:8.12.2-alpine
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--maxmemory",
+        "64mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    cpus: 1
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build:
       context: backend
@@ -79,6 +99,7 @@ services:
     mem_limit: 512m
     environment:
       ConnectionStrings__Postgres: Host=pgbouncer;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};No Reset On Close=true
+      ConnectionStrings__Redis: redis:6379
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
       RateLimits__AuthRequestsPerMinute: 1000
       ClientIpHeader: X-Real-IP
@@ -87,6 +108,8 @@ services:
       seed:
         condition: service_completed_successfully
       pgbouncer:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   nginx:
