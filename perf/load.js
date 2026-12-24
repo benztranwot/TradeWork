@@ -1,5 +1,6 @@
 import { check, sleep } from "k6";
 import crypto from "k6/crypto";
+import exec from "k6/execution";
 import http from "k6/http";
 
 const api = "http://localhost:8090/api/v1";
@@ -92,6 +93,9 @@ function browseFeed(pro) {
   const jobs = send("GET", `/jobs/feed?${visit.trade}${cursor}`, "feed", pro);
   visit.page++;
   visit.cursor = jobs.status === 200 ? jobs.json("nextCursor") : null;
+  if (visit.cursor === undefined) {
+    exec.test.abort("The feed response has no nextCursor");
+  }
 }
 
 function viewJob(pro) {
