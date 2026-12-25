@@ -63,12 +63,16 @@ public static class JobEndpoints
         [Range(1, PageLimits.MaxPage)] int page = 1
     ) => jobs.ListByClientAsync(principal.GetUserId(), page, cancellationToken);
 
-    private static Task<CursorPage<JobSummary>> ListFeedAsync(
-        IJobRepository jobs,
+    private static async Task<IResult> ListFeedAsync(
+        JobFeed feed,
         CancellationToken cancellationToken,
         short? tradeId = null,
         Guid? cursor = null
-    ) => jobs.ListOpenAsync(tradeId, cursor, cancellationToken);
+    ) =>
+        Results.Bytes(
+            await feed.GetPageJsonAsync(tradeId, cursor, cancellationToken),
+            "application/json; charset=utf-8"
+        );
 
     private static async Task<IResult> GetAsync(
         Guid id,

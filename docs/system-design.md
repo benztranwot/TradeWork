@@ -57,12 +57,13 @@ The [baseline](perf/baseline.md) confirmed the job feed as the first bottleneck.
 [Indexes and cursor paging](perf/feed-index.md) removed it, and [connection pooling](perf/connection-pooling.md) removed the
 next one, the database connection limit. [Three API instances](perf/load-balancer.md) almost removed API throttling.
 A [cache for the job feed](perf/feed-cache.md) raised the limit from about 1,500 to about 5,400 users.
+Less [CPU time per request](perf/cpu-time.md) raised throughput by 46%, from about 5,150 to about 7,500 requests per second in
+tests on the same night.
 
-| Area         | Reason                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| API CPU      | All three instances reach their CPU limit at about 5,400 users                              |
-| Database CPU | PostgreSQL reaches its CPU limit at about the same load, mostly with job details and writes |
-| Availability | The database, PgBouncer and nginx are each a single point of failure                        |
+| Area         | Reason                                                                              |
+| ------------ | ----------------------------------------------------------------------------------- |
+| API CPU      | All three instances are close to their CPU limit at about 7,500 requests per second |
+| Availability | The database, PgBouncer and nginx are each a single point of failure                |
 
 ## Scaling plan
 
@@ -70,7 +71,7 @@ A [cache for the job feed](perf/feed-cache.md) raised the limit from about 1,500
 | ------- | -------------------- | ------------------------------------------------------------------ |
 | Current | 23                   | One API instance, one database                                     |
 | 10×     | 230                  | Indexes, connection pooler, load balancer with three API instances |
-| 100×    | 2,300                | Cache for the job feed, read replica                               |
+| 100×    | 2,300                | Cache for the job feed                                             |
 
 ## Out of scope
 
