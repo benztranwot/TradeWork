@@ -504,7 +504,7 @@
         "kind": "Panel",
         "spec": {
           "id": 5,
-          "title": "Failed requests per second",
+          "title": "Failed and rate-limited requests per second",
           "description": "",
           "links": [],
           "data": {
@@ -529,6 +529,27 @@
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "prometheus"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(rate(http_request_duration_seconds_count{code=\"429\"}[30s])) or vector(0)",
+                        "legendFormat": "429",
+                        "range": true
+                      }
+                    },
+                    "refId": "B",
                     "hidden": false
                   }
                 }
