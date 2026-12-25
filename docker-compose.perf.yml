@@ -12,12 +12,54 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./perf/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    command:
+      [
+        "postgres",
+        "-c",
+        "hba_file=/etc/postgresql/pg_hba.conf",
+        "-c",
+        "wal_keep_size=1GB",
+      ]
     healthcheck:
       test:
         ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       timeout: 3s
       retries: 10
+
+  postgres-replica:
+    image: postgres:16-alpine
+    cpus: 2
+    mem_limit: 1g
+    shm_size: 256m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+      - ./perf/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./perf/postgres/replica.sh:/replica.sh:ro
+    entrypoint: ["sh", "/replica.sh"]
+    command:
+      [
+        "postgres",
+        "-c",
+        "hba_file=/etc/postgresql/pg_hba.conf",
+        "-c",
+        "wal_keep_size=1GB",
+      ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 2m
 
   migrator:
     build:
@@ -48,7 +90,7 @@ services:
     cpus: 1
     mem_limit: 128m
     environment:
-      DB_HOST: postgres
+      DB_HOST: ${DB_HOST:-postgres}
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
@@ -174,5 +216,6 @@ services:
 
 volumes:
   pgdata:
+  replica-data:
   prometheus-data:
   grafana-data:
