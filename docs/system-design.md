@@ -60,10 +60,10 @@ A [cache for the job feed](perf/feed-cache.md) raised the limit from about 1,500
 Less [CPU time per request](perf/cpu-time.md) raised throughput by 46%, from about 5,150 to about 7,500 requests per second in
 tests on the same night.
 
-| Area         | Reason                                                                              |
-| ------------ | ----------------------------------------------------------------------------------- |
-| API CPU      | All three instances are close to their CPU limit at about 7,500 requests per second |
-| Availability | The database, PgBouncer and nginx are each a single point of failure                |
+| Area         | Reason                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| API CPU      | All three instances are close to their CPU limit at about 7,500 requests per second                                        |
+| Availability | PgBouncer and nginx are each a single point of failure, and switching to the [standby database](perf/replica.md) is manual |
 
 ## Scaling plan
 
