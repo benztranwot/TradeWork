@@ -40,7 +40,8 @@ flowchart LR
     api --> db[(PostgreSQL on Neon)]
 ```
 
-The API is stateless and authenticates requests with signed JWTs, so it can run as several instances.
+The API keeps no sessions and authenticates requests with signed JWTs, so it can run as several instances.
+[Rate limits](perf/rate-limits.md) stop one account from slowing down the app for everyone. Each instance counts separately.
 
 ## Performance targets
 

@@ -33,6 +33,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
         );
         builder.UseSetting("RateLimits:AuthRequestsPerMinute", "1000");
+        builder.UseSetting("RateLimits:JobPostsPerMinute", "1000");
+        builder.UseSetting("RateLimits:BidsPerMinute", "1000");
     }
 
     async Task IAsyncLifetime.DisposeAsync()

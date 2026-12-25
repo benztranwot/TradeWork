@@ -148,6 +148,8 @@ services:
       ConnectionStrings__Redis: redis:6379
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
       RateLimits__AuthRequestsPerMinute: 1000
+      RateLimits__JobPostsPerMinute: ${JOB_POSTS_PER_MINUTE:-100000}
+      RateLimits__BidsPerMinute: ${BIDS_PER_MINUTE:-100000}
       ClientIpHeader: X-Real-IP
       MetricsPort: 9464
     depends_on:

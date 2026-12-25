@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using TradeWork.Api.RateLimiting;
 using TradeWork.Application.Users;
 
 namespace TradeWork.Api.Auth;
@@ -7,7 +8,7 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this IEndpointRouteBuilder routes)
     {
-        var group = routes.MapGroup("/api/v1/auth").RequireRateLimiting(AuthRateLimit.PolicyName);
+        var group = routes.MapGroup("/api/v1/auth").RequireRateLimiting(RateLimits.Auth);
 
         group.MapPost("/register", RegisterAsync);
         group.MapPost("/login", LoginAsync);

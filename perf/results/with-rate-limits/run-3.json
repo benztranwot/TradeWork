@@ -1,0 +1,222 @@
+{
+  "cpuPercentDuringSpike": {
+    "postgres": 3,
+    "api": 118
+  },
+  "metrics": {
+    "spike_requests{outcome:failed}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "visitor_time{phase:before,name:feed}": {
+      "med": 1.0285,
+      "p(95)": 1.599405,
+      "max": 12.9564,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "visitor_time{phase:spike,name:bid}": {
+      "med": 4.15995,
+      "p(95)": 5.479825,
+      "max": 6.8005,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "http_req_connecting": {
+      "p(95)": 0,
+      "max": 5.5454,
+      "med": 0
+    },
+    "data_sent": {
+      "count": 60306234,
+      "rate": 864409.469701583
+    },
+    "spike_requests": {
+      "count": 90002,
+      "rate": 1290.0586876653892
+    },
+    "visitor_failed{phase:spike}": {
+      "passes": 0,
+      "fails": 9090,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_tls_handshaking": {
+      "med": 0,
+      "p(95)": 0,
+      "max": 0
+    },
+    "http_req_sending": {
+      "p(95)": 0,
+      "max": 2.029,
+      "med": 0
+    },
+    "visitor_time{phase:before,name:job}": {
+      "max": 10.6006,
+      "med": 1.5393,
+      "p(95)": 2.138715,
+      "thresholds": {
+        "p(95)<150": false
+      }
+    },
+    "visitor_failed{phase:before}": {
+      "fails": 6060,
+      "passes": 0,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "http_req_blocked": {
+      "med": 0,
+      "p(95)": 0,
+      "max": 17.9233
+    },
+    "spike_requests{outcome:accepted}": {
+      "count": 60,
+      "rate": 0.8600200135544027,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "visitor_time{phase:after,name:job}": {
+      "med": 1.5488,
+      "p(95)": 3.493375,
+      "max": 9.098,
+      "thresholds": {
+        "p(95)<150": false
+      }
+    },
+    "visitor_time{phase:before,name:bid}": {
+      "med": 4.1455,
+      "p(95)": 6.939904999999998,
+      "max": 8.4362,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "spike_requests{outcome:already bid}": {
+      "count": 0,
+      "rate": 0,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "visitor_time{phase:after,name:bid}": {
+      "med": 4.1347,
+      "p(95)": 7.053139999999999,
+      "max": 13.9202,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "visitor_time{phase:spike,name:job}": {
+      "med": 1.0579,
+      "p(95)": 2.078875,
+      "max": 87.1596,
+      "thresholds": {
+        "p(95)<150": false
+      }
+    },
+    "iteration_duration": {
+      "med": 0.5358,
+      "p(95)": 1.6393399999999994,
+      "max": 148.7928
+    },
+    "visitor_time": {
+      "med": 1.0332,
+      "p(95)": 2.1925799999999995,
+      "max": 87.1596
+    },
+    "http_req_duration": {
+      "med": 0.5263,
+      "p(95)": 1.5879,
+      "max": 184.4519
+    },
+    "visitor_failed{phase:after}": {
+      "passes": 0,
+      "fails": 4545,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0
+    },
+    "vus": {
+      "value": 0,
+      "min": 0,
+      "max": 110
+    },
+    "http_req_receiving": {
+      "p(95)": 0.5108,
+      "max": 2.5461,
+      "med": 0
+    },
+    "visitor_time{phase:after,name:feed}": {
+      "med": 1.03415,
+      "p(95)": 2.3615049999999997,
+      "max": 7.0753,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "med": 1.0334,
+      "p(95)": 2.3342800000000015,
+      "max": 184.4519
+    },
+    "http_reqs": {
+      "count": 109739,
+      "rate": 1572.96227112411
+    },
+    "http_req_failed": {
+      "passes": 89942,
+      "fails": 19797,
+      "value": 0.8195992309024139
+    },
+    "visitor_time{phase:spike,name:feed}": {
+      "med": 0.5776,
+      "p(95)": 1.5512249999999999,
+      "max": 86.6352,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "spike_requests{outcome:rejected}": {
+      "count": 89942,
+      "rate": 1289.1986676518347,
+      "thresholds": {
+        "count>=0": false
+      }
+    },
+    "vus_max": {
+      "value": 1660,
+      "min": 1660,
+      "max": 1660
+    },
+    "data_received": {
+      "count": 98947357,
+      "rate": 1418278.4551385387
+    },
+    "http_req_waiting": {
+      "med": 0.5246,
+      "p(95)": 1.5755,
+      "max": 184.4519
+    },
+    "iterations": {
+      "count": 109697,
+      "rate": 1572.3602571146218
+    },
+    "visitor_failed": {
+      "passes": 0,
+      "fails": 19695,
+      "value": 0
+    }
+  }
+}

@@ -6,6 +6,7 @@ using TradeWork.Api.Auth;
 using TradeWork.Api.Bids;
 using TradeWork.Api.Health;
 using TradeWork.Api.Jobs;
+using TradeWork.Api.RateLimiting;
 using TradeWork.Api.Trades;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
@@ -35,9 +36,7 @@ builder.Services.AddSingleton<JobFeed>();
 builder.Services.AddSingleton<PlaceBidHandler>();
 builder.Services.AddSingleton<AcceptBidHandler>();
 builder.Services.AddJwtAuthentication(jwtOptions);
-builder.Services.AddAuthRateLimit(
-    builder.Configuration.GetValue("RateLimits:AuthRequestsPerMinute", 10)
-);
+builder.Services.AddRateLimits(builder.Configuration);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
@@ -78,9 +77,9 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.UseCors();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 

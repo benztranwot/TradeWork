@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TradeWork.Api.Auth;
 using TradeWork.Api.Idempotency;
+using TradeWork.Api.RateLimiting;
 using TradeWork.Application.Bids;
 using TradeWork.Application.Jobs;
 using TradeWork.Application.Paging;
@@ -16,7 +17,10 @@ public static class BidEndpoints
     {
         var group = routes.MapGroup("/api/v1/jobs/{jobId:guid}/bids").RequireAuthorization();
 
-        group.MapPost("/", PlaceAsync).RequireAuthorization(AuthPolicies.Pro);
+        group
+            .MapPost("/", PlaceAsync)
+            .RequireAuthorization(AuthPolicies.Pro)
+            .RequireRateLimiting(RateLimits.PlaceBid);
         group.MapGet("/", ListAsync);
         group
             .MapPost("/{bidId:guid}/accept", AcceptAsync)
