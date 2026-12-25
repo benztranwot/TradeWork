@@ -24,14 +24,15 @@ Three 2-minute runs for each size. A run passes when it meets all [targets](../s
 | With cache    | 5,400 | 76, 75, 63    | 88, 182, 102  | 180, 489, 236  | 2 of 3      | 207%         | 293% to 301%    |
 | With cache    | 5,700 | 97, 99, 96    | 220, 229, 225 | 554, 608, 612  | 0 of 3      | 208% to 209% | 299% to 300%    |
 
-![Requests, CPU, database connections, response times, failed requests, memory and hit rate for all runs](feed-cache-dashboard.png)
+![Requests, CPU, database connections, response times, failed requests, memory and feed requests without a database query for all runs](feed-cache-dashboard.png)
 
 From left to right: the runs without the cache, then the runs with it.
 
 ## Findings
 
 - The limit rose from about 1,500 to about 5,400 users, or from 1,500 to 5,400 requests per second.
-- Redis answered 99% of the feed requests.
+- 99% of the feed requests didn't run their own database query. Most pages came from Redis, and some requests shared a
+  lookup that another request on the same instance had already started.
 - Without the cache, database CPU is the limit. With it, the API instances and the database reach their CPU limits at about
   the same load, so more capacity in only one of them has little effect.
 - At the new limit, the feed stays under 100 ms. Job details and writes, which aren't cached, miss their targets first.

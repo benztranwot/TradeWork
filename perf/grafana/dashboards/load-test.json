@@ -733,7 +733,7 @@
         "kind": "Panel",
         "spec": {
           "id": 7,
-          "title": "Feed cache hit rate",
+          "title": "Feed requests without their own database query",
           "description": "",
           "links": [],
           "data": {
@@ -753,7 +753,7 @@
                       "spec": {
                         "editorMode": "code",
                         "expr": "sum(rate(tradework_feed_cache_lookups{result=\"hit\"}[30s])) / sum(rate(tradework_feed_cache_lookups[30s]))",
-                        "legendFormat": "hit rate",
+                        "legendFormat": "share of feed requests",
                         "range": true
                       }
                     },

@@ -12,7 +12,8 @@ public sealed class CachedJobRepository(IJobRepository jobs, HybridCache cache) 
     private static readonly Meter Meter = new("TradeWork");
 
     private static readonly Counter<long> FeedLookups = Meter.CreateCounter<long>(
-        "feed_cache_lookups"
+        "feed_cache_lookups",
+        description: "Job feed requests. A miss ran its own database query."
     );
 
     private static readonly HybridCacheEntryOptions FeedOptions = new()
