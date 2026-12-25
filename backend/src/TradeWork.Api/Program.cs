@@ -23,7 +23,11 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
 
-builder.Services.AddInfrastructure(connectionString, jwtOptions);
+builder.Services.AddInfrastructure(
+    connectionString,
+    builder.Configuration.GetConnectionString("Redis"),
+    jwtOptions
+);
 builder.Services.AddSingleton<RegisterUserHandler>();
 builder.Services.AddSingleton<LoginHandler>();
 builder.Services.AddSingleton<PostJobHandler>();
