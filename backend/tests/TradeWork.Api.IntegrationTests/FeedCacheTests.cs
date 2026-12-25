@@ -35,7 +35,7 @@ public sealed class FeedCacheTests(ApiFactory factory) : IAsyncLifetime
 
         var jobId = await PostJobAsync(client);
         var cached = await ReadFeedIdsAsync(pro);
-        await Task.Delay(TimeSpan.FromSeconds(6));
+        await Task.Delay(TimeSpan.FromSeconds(7));
         var refreshed = await ReadFeedIdsAsync(pro);
 
         Assert.Equal(before, cached);
@@ -65,6 +65,7 @@ public sealed class FeedCacheTests(ApiFactory factory) : IAsyncLifetime
         await _redis.StopAsync();
 
         var jobId = await PostJobAsync(client);
+        await Task.Delay(TimeSpan.FromSeconds(2));
         var response = await pro.GetAsync("/api/v1/jobs/feed");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

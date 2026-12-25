@@ -31,6 +31,7 @@ builder.Services.AddInfrastructure(
 builder.Services.AddSingleton<RegisterUserHandler>();
 builder.Services.AddSingleton<LoginHandler>();
 builder.Services.AddSingleton<PostJobHandler>();
+builder.Services.AddSingleton<JobFeed>();
 builder.Services.AddSingleton<PlaceBidHandler>();
 builder.Services.AddSingleton<AcceptBidHandler>();
 builder.Services.AddJwtAuthentication(jwtOptions);
