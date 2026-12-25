@@ -39,7 +39,7 @@ public sealed class JobFeed(
 
         var result = "hit";
         var page = await cache.GetOrCreateAsync(
-            $"feed:{tradeId}:{cursor}",
+            $"feed:v2:{tradeId}:{cursor}",
             async token =>
             {
                 result = "miss";
