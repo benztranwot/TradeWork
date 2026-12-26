@@ -104,6 +104,11 @@ jobs:
           EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
         run: npx expo export --platform web
 
+      - name: Check the content security policy
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+        run: node scripts/check-csp.mjs
+
       - name: Type check
         run: npx tsc --noEmit
 
