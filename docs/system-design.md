@@ -42,6 +42,7 @@ flowchart LR
 
 The API keeps no sessions and authenticates requests with signed JWTs, so it can run as several instances.
 [Rate limits](perf/rate-limits.md) stop one account from slowing down the app for everyone. Each instance counts separately.
+[Security](security.md) lists the other protections and the known limits.
 
 ## Performance targets
 

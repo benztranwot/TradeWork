@@ -2,5 +2,10 @@
   "navigationFallback": {
     "rewrite": "/index.html",
     "exclude": ["/_expo/*", "/assets/*"]
+  },
+  "globalHeaders": {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'sha256-9esdNwy2D6HwGLOalr5X2ay3+G8XDEL5+FqA5bXh2KY=' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://tradework-api.onrender.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Permissions-Policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
+    "X-Frame-Options": "DENY"
   }
 }

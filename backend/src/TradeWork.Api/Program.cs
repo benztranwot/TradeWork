@@ -72,6 +72,18 @@ if (app.Configuration["ClientIpHeader"] is { Length: > 0 } clientIpHeader)
     app.UseClientIpHeader(clientIpHeader);
 }
 
+app.Use(
+    (context, next) =>
+    {
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers.XContentTypeOptions = "nosniff";
+            return Task.CompletedTask;
+        });
+        return next(context);
+    }
+);
+
 app.UseHttpMetrics();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

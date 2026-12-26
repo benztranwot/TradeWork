@@ -34,7 +34,7 @@ export function JobContact({ jobId }: { jobId: string }) {
     <View>
       <Text style={typography.label}>{name}</Text>
       <Link
-        href={`mailto:${encodeURIComponent(email).replace("%40", "@")}`}
+        href={`mailto:${encodeURIComponent(email).replaceAll("%40", "@")}`}
         selectable
         style={styles.email}
       >
