@@ -85,6 +85,8 @@ The short peaks between them are checks that aren't part of the results.
 - API memory stayed level after minute 10. In run 1 it rose for a short time after the stall and went back down.
 - In run 1, the database stopped answering for about 4 seconds at 19:27. All server errors come from this stall: 2,055
   requests got status 500 and 5 got status 504. The app recovered without help.
+- k6 counted 54 more failed requests in run 1 (0.001%) that aren't in the counts of the API and nginx. Their cause wasn't
+  recorded. In run 2, all failed requests were repeated bids.
 - The cause of the stall wasn't found. All 20 database connections were in use, and neither PostgreSQL nor PgBouncer logged
   an error. Run 2 also recorded the state of the database and the computer every second, but the stall didn't happen again.
 
