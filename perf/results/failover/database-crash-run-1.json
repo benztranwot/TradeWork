@@ -1,0 +1,28 @@
+{
+  "users": 300,
+  "commandsSeconds": 4.3,
+  "firstWriteSeconds": 4.2,
+  "apiReadySeconds": 6.1,
+  "confirmedWrites": 4476,
+  "lostWrites": 0,
+  "requests": 15504,
+  "failed": 679,
+  "failedPercent": 4.38,
+  "failedByStatus": {
+    "500": 679
+  },
+  "failedByRequest": {
+    "job": 219,
+    "write": 120,
+    "feed": 340
+  },
+  "slowestMs": 3937,
+  "p95Ms": {
+    "normal": 5.9,
+    "during": 2095.7
+  },
+  "p99Ms": {
+    "normal": 23.8,
+    "during": 2692.1
+  }
+}

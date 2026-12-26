@@ -60,6 +60,7 @@ next one, the database connection limit. [Three API instances](perf/load-balance
 A [cache for the job feed](perf/feed-cache.md) raised the limit from about 1,500 to about 5,400 users.
 Less [CPU time per request](perf/cpu-time.md) raised throughput by 46%, from about 5,150 to about 7,500 requests per second in
 tests on the same night.
+[Short timeouts](perf/failover.md) keep one frozen API instance from slowing down the whole app.
 
 | Area         | Reason                                                                                                                     |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
