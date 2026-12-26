@@ -1,0 +1,24 @@
+{
+  "setup": "after",
+  "fault": "crash",
+  "users": 1500,
+  "secondsDown": 18,
+  "requests": 74653,
+  "failed": 2,
+  "failedPercent": 0.003,
+  "failedByStatus": {
+    "502": 2
+  },
+  "failedByRequest": {
+    "write": 2
+  },
+  "slowestMs": 1058,
+  "p95Ms": {
+    "normal": 17.0,
+    "during": 8.1
+  },
+  "p99Ms": {
+    "normal": 141.5,
+    "during": 20.2
+  }
+}

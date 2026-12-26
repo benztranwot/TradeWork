@@ -1,0 +1,307 @@
+{
+  "users": 3500,
+  "minutes": 30,
+  "stillRunning": {
+    "api-1": 1,
+    "api-2": 1,
+    "api-3": 1,
+    "postgres-1": 1
+  },
+  "errorsByStatus": {
+    "409": 7729,
+    "500": 2055,
+    "504": 5
+  },
+  "overTime": [
+    {
+      "minute": 5.0,
+      "requestsPerSecond": 3613,
+      "p95Ms": {
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 3.7,
+        "/jobs/{jobId:guid}/bids/": 15.4,
+        "/jobs/": 14.0,
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 15.1
+      },
+      "memoryMb": {
+        "redis-1": 6,
+        "postgres-1": 222,
+        "pgbouncer-1": 11,
+        "postgres-replica-1": 549,
+        "nginx-1": 28,
+        "api-1": 106,
+        "api-2": 132,
+        "api-3": 109
+      },
+      "cpuPercent": {
+        "postgres-1": 74,
+        "api-1": 65,
+        "api-2": 66,
+        "api-3": 66
+      },
+      "databaseConnections": 21
+    },
+    {
+      "minute": 10.0,
+      "requestsPerSecond": 3614,
+      "p95Ms": {
+        "/jobs/": 16.4,
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 16.0,
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 4.0,
+        "/jobs/{jobId:guid}/bids/": 20.5
+      },
+      "memoryMb": {
+        "redis-1": 6,
+        "postgres-1": 236,
+        "pgbouncer-1": 11,
+        "postgres-replica-1": 600,
+        "nginx-1": 29,
+        "api-1": 115,
+        "api-2": 121,
+        "api-3": 119
+      },
+      "cpuPercent": {
+        "postgres-1": 74,
+        "api-1": 61,
+        "api-2": 61,
+        "api-3": 59
+      },
+      "databaseConnections": 21
+    },
+    {
+      "minute": 15.0,
+      "requestsPerSecond": 3613,
+      "p95Ms": {
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 3.9,
+        "/jobs/{jobId:guid}/bids/": 15.8,
+        "/jobs/": 14.9,
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 15.5
+      },
+      "memoryMb": {
+        "redis-1": 7,
+        "postgres-1": 279,
+        "pgbouncer-1": 11,
+        "postgres-replica-1": 603,
+        "nginx-1": 26,
+        "api-1": 116,
+        "api-2": 125,
+        "api-3": 122
+      },
+      "cpuPercent": {
+        "postgres-1": 76,
+        "api-1": 58,
+        "api-2": 60,
+        "api-3": 65
+      },
+      "databaseConnections": 21
+    },
+    {
+      "minute": 20.0,
+      "requestsPerSecond": 3619,
+      "p95Ms": {
+        "/jobs/": 13.7,
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 15.1,
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 3.6,
+        "/jobs/{jobId:guid}/bids/": 15.1
+      },
+      "memoryMb": {
+        "redis-1": 6,
+        "postgres-1": 308,
+        "pgbouncer-1": 12,
+        "postgres-replica-1": 603,
+        "nginx-1": 27,
+        "api-1": 117,
+        "api-2": 127,
+        "api-3": 123
+      },
+      "cpuPercent": {
+        "postgres-1": 76,
+        "api-1": 73,
+        "api-2": 63,
+        "api-3": 71
+      },
+      "databaseConnections": 21
+    },
+    {
+      "minute": 25.0,
+      "requestsPerSecond": 3575,
+      "p95Ms": {
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 13.1,
+        "/jobs/{jobId:guid}/bids/": 59.3,
+        "/jobs/": 56.3,
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 64.5
+      },
+      "memoryMb": {
+        "redis-1": 7,
+        "postgres-1": 334,
+        "pgbouncer-1": 12,
+        "postgres-replica-1": 600,
+        "nginx-1": 33,
+        "api-1": 143,
+        "api-2": 146,
+        "api-3": 159
+      },
+      "cpuPercent": {
+        "postgres-1": 76,
+        "api-1": 67,
+        "api-2": 64,
+        "api-3": 64
+      },
+      "databaseConnections": 21
+    },
+    {
+      "minute": 30.0,
+      "requestsPerSecond": 3624,
+      "p95Ms": {
+        "/jobs/{jobId:guid}/bids/{bidId:guid}/accept": 13.1,
+        "/jobs/feed": 1.0,
+        "/jobs/{id:guid}": 2.6,
+        "/jobs/{jobId:guid}/bids/": 12.1,
+        "/jobs/": 9.2
+      },
+      "memoryMb": {
+        "redis-1": 7,
+        "postgres-1": 385,
+        "pgbouncer-1": 11,
+        "postgres-replica-1": 601,
+        "nginx-1": 27,
+        "api-1": 117,
+        "api-2": 124,
+        "api-3": 121
+      },
+      "cpuPercent": {
+        "postgres-1": 76,
+        "api-1": 64,
+        "api-2": 68,
+        "api-3": 64
+      },
+      "databaseConnections": 21
+    }
+  ],
+  "metrics": {
+    "iteration_duration": {
+      "med": 1002.834,
+      "p(95)": 1026.4747,
+      "p(99)": 1055.6085,
+      "max": 6340.0152
+    },
+    "http_req_duration{name:job}": {
+      "med": 2.6284,
+      "p(95)": 25.099169999999994,
+      "p(99)": 54.210843999999994,
+      "max": 2738.9481,
+      "thresholds": {
+        "p(95)<150": false
+      }
+    },
+    "http_req_tls_handshaking": {
+      "med": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 0
+    },
+    "http_req_sending": {
+      "max": 21.9408,
+      "med": 0,
+      "p(95)": 0,
+      "p(99)": 0
+    },
+    "http_req_duration{expected_response:true}": {
+      "med": 2.6143,
+      "p(95)": 23.80515499999998,
+      "p(99)": 50.86939299999988,
+      "max": 3800.6884
+    },
+    "http_req_connecting": {
+      "med": 0,
+      "p(95)": 0,
+      "p(99)": 0,
+      "max": 128.2554
+    },
+    "vus_max": {
+      "min": 3500,
+      "max": 3500,
+      "value": 3500
+    },
+    "http_req_duration{name:write}": {
+      "med": 6.2316,
+      "p(95)": 35.43095499999999,
+      "p(99)": 76.36963400000003,
+      "max": 4046.2131,
+      "thresholds": {
+        "p(95)<300": false
+      }
+    },
+    "vus": {
+      "value": 731,
+      "min": 0,
+      "max": 3500
+    },
+    "data_received": {
+      "count": 21119612970,
+      "rate": 11446827.4538935
+    },
+    "iterations": {
+      "count": 6247132,
+      "rate": 3385.9447229111133
+    },
+    "http_req_receiving": {
+      "max": 129.1261,
+      "med": 0,
+      "p(95)": 0.5212,
+      "p(99)": 0.5616879999999888
+    },
+    "checks": {
+      "passes": 6486670,
+      "fails": 9843,
+      "value": 0.9984848795038199
+    },
+    "http_req_failed": {
+      "passes": 9843,
+      "fails": 6486670,
+      "thresholds": {
+        "rate<0.01": false
+      },
+      "value": 0.0015151204961800276
+    },
+    "http_req_duration": {
+      "p(99)": 51.5098,
+      "max": 4046.2131,
+      "med": 2.6155,
+      "p(95)": 23.9143
+    },
+    "http_req_blocked": {
+      "p(99)": 0,
+      "max": 134.0134,
+      "med": 0,
+      "p(95)": 0
+    },
+    "http_req_waiting": {
+      "p(95)": 23.8557,
+      "p(99)": 51.43780399999991,
+      "max": 4046.2131,
+      "med": 2.6039
+    },
+    "http_reqs": {
+      "count": 6496513,
+      "rate": 3521.109192133838
+    },
+    "http_req_duration{name:feed}": {
+      "p(99)": 44.9308,
+      "max": 2567.7889,
+      "med": 2.0808,
+      "p(95)": 20.8609,
+      "thresholds": {
+        "p(95)<200": false
+      }
+    },
+    "data_sent": {
+      "count": 3131804875,
+      "rate": 1697437.830622684
+    }
+  }
+}
