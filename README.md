@@ -125,7 +125,7 @@ Right half: the new version with 6,000 and 6,300 users.
 - **[30-minute runs](docs/perf/failover.md):** two runs at about 3,600 requests per second met all targets. One had no
   server errors, the other had 0.03%.
 - **[Rate limits](docs/perf/rate-limits.md):** one account sending 3,000 bids per second doesn't slow down other users.
-- **Safe retries:** repeating a request with the same idempotency key never creates a second job or bid.
+- **Safe retries:** repeating a request with the same idempotency key within 24 hours never creates a second job or bid.
 - **[Security](docs/security.md):** hashed passwords, access checks, security headers and the known limits.
 
 ## Tech stack
@@ -138,7 +138,7 @@ Right half: the new version with 6,000 and 6,300 users.
 
 ## Local setup
 
-Requires Docker Desktop, the .NET 10 SDK and Node.js 24.
+Requires Docker Desktop, the .NET 10 SDK and Node.js 24. Run the commands in each section from the repository root.
 
 ### Database
 
@@ -214,8 +214,13 @@ Requires [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) and the sam
 ```
 docker compose -f docker-compose.perf.yml up -d --build --wait
 node perf/run.mjs my-test 50
-docker compose -f docker-compose.perf.yml down
 ```
 
 The first start creates the test data. The example runs 50 users for 2 minutes, three times, and saves the results in
 `perf/results/my-test`. The dashboard is at http://localhost:3000.
+
+To stop everything:
+
+```
+docker compose -f docker-compose.perf.yml down
+```
