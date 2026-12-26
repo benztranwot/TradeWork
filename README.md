@@ -71,7 +71,7 @@ The load tests run the same API in a larger setup with Docker Compose on one com
 metrics.
 
 ```mermaid
-flowchart LR
+flowchart TB
     k6[k6 load test] --> nginx[nginx]
     nginx --> api1[API 1]
     nginx --> api2[API 2]
