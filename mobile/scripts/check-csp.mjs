@@ -23,9 +23,9 @@ if (pages.length === 0) {
 for (const page of pages) {
   const html = readFileSync(page, "utf8");
   for (const [, attributes, code] of html.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+    /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi,
   )) {
-    if (/\ssrc=/.test(attributes)) {
+    if (/\ssrc=/i.test(attributes)) {
       continue;
     }
     const hash = `'sha256-${createHash("sha256").update(code).digest("base64")}'`;
