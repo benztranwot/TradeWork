@@ -108,7 +108,10 @@ Each step removed the bottleneck that the previous test had found:
 Results vary between days, so the last step measured both versions on the same night and starts from a slightly lower number
 than the step before it. k6 shares the computer (Intel Core i5-13400F) with all containers.
 
-![Requests per second and CPU by container](docs/images/load-test.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/load-test-dark.png">
+  <img src="docs/images/load-test.png" alt="Requests per second and CPU by container">
+</picture>
 
 The last step in Grafana. Left half: the previous version with 5,100 and 5,400 users, with PostgreSQL at its limit of 200%.
 Right half: the new version with 6,000 and 6,300 users.
